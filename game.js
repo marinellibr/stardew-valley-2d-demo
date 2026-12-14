@@ -2,6 +2,13 @@ const game = document.querySelector("#game");
 const canvas = document.querySelector("#player");
 const context = canvas.getContext("2d");
 const spriteSheet = new Image();
+const characterSheets = {
+  alex: spriteSheet,
+  robin: new Image(),
+  demetrius: new Image(),
+  maru: new Image(),
+};
+let activeSpriteSheet = spriteSheet;
 const tileGrid = document.querySelector("#tile-grid");
 const houseRoom = document.querySelector("#house-room");
 const houseTileGrid = document.querySelector("#house-tile-grid");
@@ -37,7 +44,10 @@ const restoreTileTool = document.querySelector("#restore-tile-tool");
 const exportMapButton = document.querySelector("#export-map");
 
 context.imageSmoothingEnabled = false;
-spriteSheet.src = "assets/alex-sprites.png";
+characterSheets.alex.src = "assets/alex-sprites.png";
+characterSheets.robin.src = "assets/characters/robin.png";
+characterSheets.demetrius.src = "assets/characters/demetrius.png";
+characterSheets.maru.src = "assets/characters/maru.png";
 
 const FRAME_WIDTH = 16;
 const FRAME_HEIGHT = 32;
@@ -322,6 +332,7 @@ const player = {
   frame: 0,
   animationTime: 0,
   outfit: "green",
+  character: "alex",
   running: false,
 };
 const camera = { x: 0, y: 0 };
@@ -343,9 +354,10 @@ const zoomShortcutKeys = new Set(["+", "=", "-", "0"]);
 
 function drawPlayer() {
   context.clearRect(0, 0, canvas.width, canvas.height);
+  if (!activeSpriteSheet.complete || !activeSpriteSheet.naturalWidth) return;
 
   context.drawImage(
-    spriteSheet,
+    activeSpriteSheet,
     outfitSourceX[player.outfit] + player.frame * FRAME_WIDTH,
     directionRow[player.direction] * FRAME_HEIGHT,
     FRAME_WIDTH,
@@ -2052,6 +2064,24 @@ document.querySelectorAll(".outfit-button").forEach((button) => {
   });
 });
 
+document.querySelectorAll(".character-button").forEach((button) => {
+  button.addEventListener("click", () => {
+    const nextSheet = characterSheets[button.dataset.character];
+    if (!nextSheet) return;
+
+    player.character = button.dataset.character;
+    activeSpriteSheet = nextSheet;
+    document.querySelectorAll(".character-button").forEach((option) => {
+      const isActive = option === button;
+      option.classList.toggle("is-active", isActive);
+      option.setAttribute("aria-pressed", String(isActive));
+    });
+
+    if (nextSheet.complete && nextSheet.naturalWidth) drawPlayer();
+    else nextSheet.addEventListener("load", drawPlayer, { once: true });
+  });
+});
+
 document.querySelectorAll(".direction-button").forEach((button) => {
   const code = button.dataset.code;
 
@@ -2362,4 +2392,11 @@ spriteSheet.addEventListener("load", () => {
 
 spriteSheet.addEventListener("error", () => {
   console.error("Não foi possível carregar a folha de sprites.");
+});
+
+Object.entries(characterSheets).forEach(([character, sheet]) => {
+  if (sheet === spriteSheet) return;
+  sheet.addEventListener("error", () => {
+    console.error(`Não foi possível carregar os sprites de ${character}.`);
+  });
 });

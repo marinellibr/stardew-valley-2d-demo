@@ -374,6 +374,46 @@ body.house-route .house-scene {
   gap: 12px;
 }
 
+.character-options {
+  display: flex;
+  gap: 8px;
+}
+
+.character-button {
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  overflow: hidden;
+  background: #d6a85f;
+  border: 3px solid #fff1c9;
+  border-radius: 7px;
+  box-shadow: 0 0 0 2px #9b6a38, 0 3px 0 #76502d;
+  cursor: pointer;
+  transition: transform 120ms ease, box-shadow 120ms ease;
+}
+
+.character-button img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  image-rendering: pixelated;
+}
+
+.character-button:hover {
+  transform: translateY(-2px);
+}
+
+.character-button:focus-visible {
+  outline: 4px solid rgb(49 91 140 / 35%);
+  outline-offset: 4px;
+}
+
+.character-button.is-active {
+  box-shadow: 0 0 0 3px #37233d, 0 3px 0 #37233d;
+  transform: translateY(-2px) scale(1.06);
+}
+
 .outfit-button {
   width: 28px;
   height: 28px;
@@ -1420,6 +1460,15 @@ body.house-route .house-scene {
   .outfit-button {
     width: 23px;
     height: 23px;
+  }
+
+  .character-options {
+    gap: 6px;
+  }
+
+  .character-button {
+    width: 40px;
+    height: 40px;
   }
 }
 

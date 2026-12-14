@@ -27,6 +27,8 @@ O seletor na parte inferior alterna entre os dois grids 4×4:
 - Bolinha verde: roupa tradicional, iniciando em `x = 0`
 - Bolinha vermelha: segunda roupa, iniciando em `x = 192`
 
+A barra inferior também permite trocar o personagem pelos retratos de **Alex**, **Robin**, **Demetrius** e **Maru**. Todos usam os dois primeiros conjuntos 4×4 de movimento de suas folhas, sem alterar os controles ou as colisões.
+
 ## Tilesets
 
 As folhas recebidas foram organizadas em `assets/tilesets/`:

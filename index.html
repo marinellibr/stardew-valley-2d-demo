@@ -7,7 +7,7 @@
       content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover"
     />
     <title>Fazendeiro 2D — Protótipo</title>
-    <link rel="stylesheet" href="style.css?v=26" />
+    <link rel="stylesheet" href="style.css?v=27" />
   </head>
   <body>
     <main id="game" aria-label="Área do jogo">
@@ -32,20 +32,35 @@
       <canvas id="player" width="16" height="32" aria-label="Personagem controlável"></canvas>
 
       <section class="outfit-picker" aria-label="Escolha de roupa">
+        <span>Personagem</span>
+        <div class="character-options" role="group" aria-label="Escolha de personagem">
+          <button class="character-button is-active" type="button" data-character="alex" aria-label="Jogar com Alex" aria-pressed="true">
+            <img src="assets/characters/portraits/alex.png" alt="" />
+          </button>
+          <button class="character-button" type="button" data-character="robin" aria-label="Jogar com Robin" aria-pressed="false">
+            <img src="assets/characters/portraits/robin.png" alt="" />
+          </button>
+          <button class="character-button" type="button" data-character="demetrius" aria-label="Jogar com Demetrius" aria-pressed="false">
+            <img src="assets/characters/portraits/demetrius.png" alt="" />
+          </button>
+          <button class="character-button" type="button" data-character="maru" aria-label="Jogar com Maru" aria-pressed="false">
+            <img src="assets/characters/portraits/maru.png" alt="" />
+          </button>
+        </div>
         <span>Roupa</span>
         <div class="outfit-options">
           <button
             class="outfit-button outfit-button--green is-active"
             type="button"
             data-outfit="green"
-            aria-label="Usar roupa tradicional verde"
+            aria-label="Usar primeira roupa"
             aria-pressed="true"
           ></button>
           <button
             class="outfit-button outfit-button--red"
             type="button"
             data-outfit="red"
-            aria-label="Usar roupa vermelha"
+            aria-label="Usar segunda roupa"
             aria-pressed="false"
           ></button>
         </div>
@@ -187,6 +202,6 @@
       </div>
     </nav>
 
-    <script src="game.js?v=26"></script>
+    <script src="game.js?v=27"></script>
   </body>
 </html>
