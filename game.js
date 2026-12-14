@@ -42,6 +42,8 @@ const furnitureSourceSheet = document.querySelector("#furniture-source-sheet");
 const furnitureSourceSelection = document.querySelector("#furniture-source-selection");
 const eraseTileTool = document.querySelector("#erase-tile-tool");
 const restoreTileTool = document.querySelector("#restore-tile-tool");
+const collisionTileTool = document.querySelector("#collision-tile-tool");
+const devViewToggle = document.querySelector("#dev-view-toggle");
 const exportMapButton = document.querySelector("#export-map");
 
 context.imageSmoothingEnabled = false;
@@ -311,6 +313,7 @@ let tilePaintMode = "brush";
 let tilePaintLayer = "foreground";
 let tileBrush = null;
 let matchingTileReplacement = null;
+let devViewEnabled = true;
 let suppressNextTileClick = false;
 let currentScene = "outdoor";
 
@@ -1450,6 +1453,7 @@ function beginTileBrush(tileDefinition, activeButton = null) {
   cancelTileBrush();
   const preview = document.createElement("div");
   preview.className = "tile-brush-preview";
+  preview.classList.toggle("is-collision-preview", Boolean(tileDefinition.collision));
   applyTileStyle(preview, tileDefinition);
   const container = currentScene === "house" ? houseRoom : game;
   container.append(preview);
@@ -1496,10 +1500,14 @@ function paintWithTileBrush(position = tileBrush?.position) {
   if (tileBrush.lastKey === key) return;
   tileBrush.lastKey = key;
   const map = sceneMap(tileBrush.scene);
-  writeTileLayer(map, key, tileBrush.layer, tileBrush.tile);
+  if (tileBrush.tile.collision) {
+    if (!map.blocked.includes(key)) map.blocked.push(key);
+  } else {
+    writeTileLayer(map, key, tileBrush.layer, tileBrush.tile);
+  }
   const layer = tileBrush.scene === "house" ? houseMapLayer : outdoorMapLayer;
   const cell = layer.querySelector(`[data-x="${position.x}"][data-y="${position.y}"]`);
-  if (cell) applyTileStyle(cell, map.tiles[key] ?? null);
+  if (cell && !tileBrush.tile.collision) applyTileStyle(cell, map.tiles[key] ?? null);
   refreshGridState(tileBrush.scene);
   persistMap();
 }
@@ -2334,6 +2342,18 @@ document.querySelector("#create-map").addEventListener("click", createMap);
 exportMapButton.addEventListener("click", exportActiveMap);
 eraseTileTool.addEventListener("click", () => chooseTileDefinition({ empty: true }, eraseTileTool));
 restoreTileTool.addEventListener("click", () => chooseTileDefinition({ restore: true }, restoreTileTool));
+collisionTileTool.addEventListener("click", () => {
+  cancelMatchingTileReplacement();
+  beginTileBrush({ collision: true }, collisionTileTool);
+});
+
+devViewToggle.addEventListener("click", () => {
+  devViewEnabled = !devViewEnabled;
+  document.body.classList.toggle("dev-view-off", !devViewEnabled);
+  devViewToggle.classList.toggle("is-active", devViewEnabled);
+  devViewToggle.setAttribute("aria-pressed", String(devViewEnabled));
+  devViewToggle.textContent = devViewEnabled ? "DEV · ON" : "DEV · OFF";
+});
 document.querySelectorAll(".tile-paint-mode").forEach((button) => {
   button.addEventListener("click", () => {
     tilePaintMode = button.dataset.tilePaintMode;
