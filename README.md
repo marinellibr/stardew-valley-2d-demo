@@ -97,6 +97,10 @@ Dentro de **Tiles**, as abas **Crops**, **Bushes**, **Fruit Trees** e **Grass** 
 
 As abas **Outdoors Winter**, **Beach Winter** e **Craftables** disponibilizam as folhas de inverno, praia e objetos fabricáveis no mesmo seletor de 16 px, com os modos **Pincel** e **1 quadrado**.
 
+As abas **Island Winter** e **Flooring (1)** acrescentam o cenário de ilha no inverno e a folha adicional de pisos.
+
+O seletor de camada alterna entre **Principal** e **Fundo transparente**. O segundo modo pinta uma textura por baixo do tile principal, preservando suas áreas opacas; **Restaurar** remove apenas o fundo personalizado quando essa camada está ativa.
+
 Na aba **Mapas**, o botão **Exportar mapa (.json)** baixa o mapa ativo completo, incluindo tiles, bloqueios, construções, móveis e animais, pronto para arquivamento ou integração futura.
 
 ### Furniture

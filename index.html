@@ -7,7 +7,7 @@
       content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover"
     />
     <title>Fazendeiro 2D — Protótipo</title>
-    <link rel="stylesheet" href="style.css?v=28" />
+    <link rel="stylesheet" href="style.css?v=29" />
   </head>
   <body>
     <main id="game" aria-label="Área do jogo">
@@ -93,6 +93,10 @@
           <button class="tile-paint-mode is-active" type="button" data-tile-paint-mode="brush" aria-pressed="true">Pincel</button>
           <button class="tile-paint-mode" type="button" data-tile-paint-mode="single" aria-pressed="false">1 quadrado</button>
         </div>
+        <div class="tile-layer-modes" role="group" aria-label="Camada do tile">
+          <button class="tile-layer-mode is-active" type="button" data-tile-layer="foreground" aria-pressed="true">Principal</button>
+          <button class="tile-layer-mode" type="button" data-tile-layer="background" aria-pressed="false">Fundo transparente</button>
+        </div>
         <div class="tile-tool-library" aria-label="Ferramentas de tile">
           <button id="erase-tile-tool" class="tile-tool-option tile-tool-option--empty" type="button">
             <span class="tile-tool-swatch" aria-hidden="true"></span>
@@ -112,6 +116,8 @@
           <button class="tile-source-tab" type="button" data-tile-source-tab="outdoors-winter" aria-selected="false">Outdoors Winter</button>
           <button class="tile-source-tab" type="button" data-tile-source-tab="beach-winter" aria-selected="false">Beach Winter</button>
           <button class="tile-source-tab" type="button" data-tile-source-tab="craftables" aria-selected="false">Craftables</button>
+          <button class="tile-source-tab" type="button" data-tile-source-tab="island-winter" aria-selected="false">Island Winter</button>
+          <button class="tile-source-tab" type="button" data-tile-source-tab="flooring-1" aria-selected="false">Flooring (1)</button>
         </div>
         <div class="tile-source-panel is-active" data-tile-source-panel="terrain">
           <div id="tileset-accordions" class="tileset-accordions">
@@ -129,6 +135,8 @@
         <div class="tile-source-panel" data-tile-source-panel="outdoors-winter" data-sheet="outdoors-winter"><div class="tileset-picker environment-tileset-picker"></div></div>
         <div class="tile-source-panel" data-tile-source-panel="beach-winter" data-sheet="beach-winter"><div class="tileset-picker environment-tileset-picker"></div></div>
         <div class="tile-source-panel" data-tile-source-panel="craftables" data-sheet="craftables"><div class="tileset-picker environment-tileset-picker"></div></div>
+        <div class="tile-source-panel" data-tile-source-panel="island-winter" data-sheet="island-winter"><div class="tileset-picker environment-tileset-picker"></div></div>
+        <div class="tile-source-panel" data-tile-source-panel="flooring-1" data-sheet="flooring-1"><div class="tileset-picker environment-tileset-picker"></div></div>
       </section>
 
       <section class="editor-panel" data-editor-panel="buildings">
@@ -203,6 +211,6 @@
       </div>
     </nav>
 
-    <script src="game.js?v=28"></script>
+    <script src="game.js?v=29"></script>
   </body>
 </html>

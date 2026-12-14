@@ -120,6 +120,8 @@ const SHEETS = {
   "outdoors-winter": { file: "assets/tilesets/outdoors-winter.png", width: 656, height: 1664 },
   "beach-winter": { file: "assets/tilesets/beach-winter.png", width: 272, height: 496 },
   craftables: { file: "assets/tilesets/craftables.png", width: 128, height: 1408 },
+  "island-winter": { file: "assets/tilesets/island-winter.png", width: 512, height: 640 },
+  "flooring-1": { file: "assets/tilesets/flooring-1.png", width: 512, height: 256 },
 };
 
 const BUILDING_ASSETS = [
@@ -306,6 +308,7 @@ let furnitureCropSelection = null;
 const buildingSelectedCells = new Set();
 let buildingCellGesture = null;
 let tilePaintMode = "brush";
+let tilePaintLayer = "foreground";
 let tileBrush = null;
 let matchingTileReplacement = null;
 let suppressNextTileClick = false;
@@ -550,11 +553,24 @@ function applyTileStyle(element, tile) {
     return;
   }
 
-  const sheet = SHEETS[tile.sheet];
-  if (!sheet) return;
-  element.style.backgroundImage = `url("${sheet.file}")`;
-  element.style.backgroundSize = `${sheet.width * SHEET_SCALE}px ${sheet.height * SHEET_SCALE}px`;
-  element.style.backgroundPosition = `${-tile.x * SHEET_SCALE}px ${-tile.y * SHEET_SCALE}px`;
+  const layers = [];
+  if (tile.sheet && SHEETS[tile.sheet]) layers.push(tile);
+  if (tile.background?.sheet && SHEETS[tile.background.sheet]) layers.push(tile.background);
+  if (!layers.length) {
+    element.removeAttribute("style");
+    return;
+  }
+
+  element.style.backgroundImage = layers
+    .map((layer) => `url("${SHEETS[layer.sheet].file}")`)
+    .join(", ");
+  element.style.backgroundSize = layers
+    .map((layer) => `${SHEETS[layer.sheet].width * SHEET_SCALE}px ${SHEETS[layer.sheet].height * SHEET_SCALE}px`)
+    .join(", ");
+  element.style.backgroundPosition = layers
+    .map((layer) => `${-layer.x * SHEET_SCALE}px ${-layer.y * SHEET_SCALE}px`)
+    .join(", ");
+  element.style.backgroundRepeat = layers.map(() => "no-repeat").join(", ");
 }
 
 function mapDimensions(scene) {
@@ -1319,6 +1335,45 @@ function tileDefinitionsMatch(first, second) {
   return first.sheet === second.sheet && first.x === second.x && first.y === second.y;
 }
 
+function tileLayerDefinition(tile, layer) {
+  if (layer === "background") {
+    return tile?.background ? { ...tile.background } : null;
+  }
+  if (!tile) return null;
+  if (tile.empty) return { empty: true };
+  if (tile.sheet) return { sheet: tile.sheet, x: tile.x, y: tile.y };
+  return null;
+}
+
+function writeTileLayer(map, key, layer, definition) {
+  const existing = Object.hasOwn(map.tiles, key) ? map.tiles[key] : null;
+
+  if (layer === "background") {
+    if (definition.restore) {
+      if (!existing) return;
+      const next = { ...existing };
+      delete next.background;
+      if (!next.sheet && !next.empty) delete map.tiles[key];
+      else map.tiles[key] = next;
+      return;
+    }
+    map.tiles[key] = {
+      ...(existing ?? {}),
+      background: { ...definition },
+    };
+    return;
+  }
+
+  const background = existing?.background ? { ...existing.background } : null;
+  if (definition.restore) {
+    if (background) map.tiles[key] = { background };
+    else delete map.tiles[key];
+    return;
+  }
+  map.tiles[key] = { ...definition };
+  if (background) map.tiles[key].background = background;
+}
+
 function cancelMatchingTileReplacement() {
   matchingTileReplacement = null;
   replaceMatchingTilesButton.classList.remove("is-active");
@@ -1336,16 +1391,19 @@ function armMatchingTileReplacement() {
   cancelTileBrush();
   const map = sceneMap(selectedMapTile.scene);
   const key = `${selectedMapTile.x},${selectedMapTile.y}`;
-  const sourceTile = Object.hasOwn(map.tiles, key) ? { ...map.tiles[key] } : null;
-  matchingTileReplacement = { scene: selectedMapTile.scene, sourceTile };
+  const currentTile = Object.hasOwn(map.tiles, key) ? map.tiles[key] : null;
+  const sourceTile = tileLayerDefinition(currentTile, tilePaintLayer);
+  matchingTileReplacement = { scene: selectedMapTile.scene, sourceTile, layer: tilePaintLayer };
   replaceMatchingTilesButton.classList.add("is-active");
   replaceMatchingTilesButton.setAttribute("aria-pressed", "true");
-  replaceMatchingTilesButton.textContent = "Escolha o novo tile…";
+  replaceMatchingTilesButton.textContent = tilePaintLayer === "background"
+    ? "Escolha o novo fundo…"
+    : "Escolha o novo tile…";
 }
 
 function replaceAllMatchingTiles(replacement) {
   if (!matchingTileReplacement) return false;
-  const { scene, sourceTile } = matchingTileReplacement;
+  const { scene, sourceTile, layer } = matchingTileReplacement;
   const map = sceneMap(scene);
   const { columns, rows } = mapDimensions(scene);
   let replacementCount = 0;
@@ -1354,9 +1412,9 @@ function replaceAllMatchingTiles(replacement) {
     for (let x = 0; x < columns; x += 1) {
       const key = `${x},${y}`;
       const currentTile = Object.hasOwn(map.tiles, key) ? map.tiles[key] : null;
-      if (!tileDefinitionsMatch(currentTile, sourceTile)) continue;
-      if (replacement.restore) delete map.tiles[key];
-      else map.tiles[key] = { ...replacement };
+      const currentDefinition = tileLayerDefinition(currentTile, layer);
+      if (!tileDefinitionsMatch(currentDefinition, sourceTile)) continue;
+      writeTileLayer(map, key, layer, replacement);
       replacementCount += 1;
     }
   }
@@ -1365,7 +1423,9 @@ function replaceAllMatchingTiles(replacement) {
   renderMapLayer(scene);
   refreshGridState(scene);
   persistMap();
-  selectedTileLabel.textContent = `${replacementCount} tiles substituídos`;
+  selectedTileLabel.textContent = layer === "background"
+    ? `${replacementCount} fundos substituídos`
+    : `${replacementCount} tiles substituídos`;
   updateBlockButton();
   return true;
 }
@@ -1395,6 +1455,7 @@ function beginTileBrush(tileDefinition, activeButton = null) {
   container.append(preview);
   tileBrush = {
     tile: tileDefinition,
+    layer: tilePaintLayer,
     preview,
     scene: currentScene,
     painting: false,
@@ -1434,11 +1495,11 @@ function paintWithTileBrush(position = tileBrush?.position) {
   const key = `${position.x},${position.y}`;
   if (tileBrush.lastKey === key) return;
   tileBrush.lastKey = key;
-  if (tileBrush.tile.restore) delete sceneMap(tileBrush.scene).tiles[key];
-  else sceneMap(tileBrush.scene).tiles[key] = { ...tileBrush.tile };
+  const map = sceneMap(tileBrush.scene);
+  writeTileLayer(map, key, tileBrush.layer, tileBrush.tile);
   const layer = tileBrush.scene === "house" ? houseMapLayer : outdoorMapLayer;
   const cell = layer.querySelector(`[data-x="${position.x}"][data-y="${position.y}"]`);
-  if (cell) applyTileStyle(cell, tileBrush.tile.restore ? null : tileBrush.tile);
+  if (cell) applyTileStyle(cell, map.tiles[key] ?? null);
   refreshGridState(tileBrush.scene);
   persistMap();
 }
@@ -2277,6 +2338,20 @@ document.querySelectorAll(".tile-paint-mode").forEach((button) => {
   button.addEventListener("click", () => {
     tilePaintMode = button.dataset.tilePaintMode;
     document.querySelectorAll(".tile-paint-mode").forEach((option) => {
+      const active = option === button;
+      option.classList.toggle("is-active", active);
+      option.setAttribute("aria-pressed", String(active));
+    });
+  });
+});
+
+document.querySelectorAll(".tile-layer-mode").forEach((button) => {
+  button.addEventListener("click", () => {
+    tilePaintLayer = button.dataset.tileLayer;
+    cancelTileBrush();
+    cancelMatchingTileReplacement();
+    eraseTileTool.disabled = tilePaintLayer === "background";
+    document.querySelectorAll(".tile-layer-mode").forEach((option) => {
       const active = option === button;
       option.classList.toggle("is-active", active);
       option.setAttribute("aria-pressed", String(active));

@@ -589,6 +589,35 @@ body.house-route .house-scene {
   border-radius: 8px;
 }
 
+.tile-layer-modes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.tile-layer-mode {
+  padding: 8px 5px;
+  color: #d8b982;
+  background: #302019;
+  border: 1px solid #60402e;
+  border-radius: 7px;
+  font-size: 10px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.tile-layer-mode.is-active {
+  color: #e9f7ff;
+  background: #294f66;
+  border-color: #75c4e8;
+}
+
+.tile-tool-option:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
 .tile-paint-mode {
   padding: 8px;
   color: #d8b982;

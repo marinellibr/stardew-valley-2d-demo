@@ -78,6 +78,18 @@
       "width": 128,
       "height": 1408,
       "categories": ["craftables", "machines", "decorations", "storage"]
+    },
+    "island-winter": {
+      "file": "island-winter.png",
+      "width": 512,
+      "height": 640,
+      "categories": ["winter", "island", "terrain", "vegetation", "buildings"]
+    },
+    "flooring-1": {
+      "file": "flooring-1.png",
+      "width": 512,
+      "height": 256,
+      "categories": ["flooring", "paths", "interior-surfaces"]
     }
   },
   "extractedTiles": {
