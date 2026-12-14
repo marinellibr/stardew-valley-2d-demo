@@ -23,6 +23,7 @@ const houseFurnitureLayer = document.querySelector("#house-furniture-layer");
 const mapEditor = document.querySelector("#map-editor");
 const selectedTileLabel = document.querySelector("#selected-tile-label");
 const toggleTileBlock = document.querySelector("#toggle-tile-block");
+const replaceMatchingTilesButton = document.querySelector("#replace-matching-tiles");
 const buildingLibrary = document.querySelector("#building-library");
 const placedBuildingList = document.querySelector("#placed-building-list");
 const placedBuildingsTitle = document.querySelector("#placed-buildings-title");
@@ -306,6 +307,7 @@ const buildingSelectedCells = new Set();
 let buildingCellGesture = null;
 let tilePaintMode = "brush";
 let tileBrush = null;
+let matchingTileReplacement = null;
 let suppressNextTileClick = false;
 let currentScene = "outdoor";
 
@@ -1251,6 +1253,7 @@ function showScene(scene, { pushRoute = true } = {}) {
   cancelAnimalPlacement();
   cancelFurniturePlacement();
   cancelTileBrush();
+  cancelMatchingTileReplacement();
   selectedMapTile = null;
   mapEditor.classList.remove("is-open");
   currentScene = scene;
@@ -1280,6 +1283,7 @@ function updateBlockButton() {
     toggleTileBlock.disabled = true;
     toggleTileBlock.textContent = "Bloquear tile";
     toggleTileBlock.classList.remove("is-blocked");
+    replaceMatchingTilesButton.disabled = true;
     return;
   }
   const blocked = isMapTileBlocked(
@@ -1290,10 +1294,12 @@ function updateBlockButton() {
   toggleTileBlock.disabled = false;
   toggleTileBlock.textContent = blocked ? "Desbloquear tile" : "Bloquear tile";
   toggleTileBlock.classList.toggle("is-blocked", blocked);
+  replaceMatchingTilesButton.disabled = false;
 }
 
 function selectMapTile(scene, x, y) {
   if (!editorEnabled() || buildingPlacement || animalPlacement || furniturePlacement) return;
+  cancelMatchingTileReplacement();
   selectedMapTile = { scene, x, y };
   selectedTileLabel.textContent = `${scene} · ${x},${y}`;
   mapEditor.classList.add("is-open");
@@ -1303,6 +1309,70 @@ function selectMapTile(scene, x, y) {
   renderPlacedBuildingList(scene);
   renderPlacedAnimalList(scene);
   renderPlacedFurnitureList(scene);
+}
+
+function tileDefinitionsMatch(first, second) {
+  if (!first || !second) return first === second;
+  if (Boolean(first.empty) || Boolean(second.empty)) {
+    return Boolean(first.empty) === Boolean(second.empty);
+  }
+  return first.sheet === second.sheet && first.x === second.x && first.y === second.y;
+}
+
+function cancelMatchingTileReplacement() {
+  matchingTileReplacement = null;
+  replaceMatchingTilesButton.classList.remove("is-active");
+  replaceMatchingTilesButton.setAttribute("aria-pressed", "false");
+  replaceMatchingTilesButton.textContent = "Substituir todos os tiles iguais";
+}
+
+function armMatchingTileReplacement() {
+  if (!selectedMapTile) return;
+  if (matchingTileReplacement) {
+    cancelMatchingTileReplacement();
+    return;
+  }
+
+  cancelTileBrush();
+  const map = sceneMap(selectedMapTile.scene);
+  const key = `${selectedMapTile.x},${selectedMapTile.y}`;
+  const sourceTile = Object.hasOwn(map.tiles, key) ? { ...map.tiles[key] } : null;
+  matchingTileReplacement = { scene: selectedMapTile.scene, sourceTile };
+  replaceMatchingTilesButton.classList.add("is-active");
+  replaceMatchingTilesButton.setAttribute("aria-pressed", "true");
+  replaceMatchingTilesButton.textContent = "Escolha o novo tile…";
+}
+
+function replaceAllMatchingTiles(replacement) {
+  if (!matchingTileReplacement) return false;
+  const { scene, sourceTile } = matchingTileReplacement;
+  const map = sceneMap(scene);
+  const { columns, rows } = mapDimensions(scene);
+  let replacementCount = 0;
+
+  for (let y = 0; y < rows; y += 1) {
+    for (let x = 0; x < columns; x += 1) {
+      const key = `${x},${y}`;
+      const currentTile = Object.hasOwn(map.tiles, key) ? map.tiles[key] : null;
+      if (!tileDefinitionsMatch(currentTile, sourceTile)) continue;
+      if (replacement.restore) delete map.tiles[key];
+      else map.tiles[key] = { ...replacement };
+      replacementCount += 1;
+    }
+  }
+
+  cancelMatchingTileReplacement();
+  renderMapLayer(scene);
+  refreshGridState(scene);
+  persistMap();
+  selectedTileLabel.textContent = `${replacementCount} tiles substituídos`;
+  updateBlockButton();
+  return true;
+}
+
+function chooseTileDefinition(tileDefinition, activeButton = null) {
+  if (replaceAllMatchingTiles(tileDefinition)) return;
+  beginTileBrush(tileDefinition, activeButton);
 }
 
 function cancelTileBrush() {
@@ -1400,7 +1470,7 @@ function buildTilesetPicker(details) {
     selection.style.display = "block";
     selection.style.left = `${sourceX * PICKER_SCALE}px`;
     selection.style.top = `${sourceY * PICKER_SCALE}px`;
-    beginTileBrush({ sheet: sheetId, x: sourceX, y: sourceY });
+    chooseTileDefinition({ sheet: sheetId, x: sourceX, y: sourceY });
   });
 
   details.dataset.ready = "true";
@@ -1975,12 +2045,13 @@ function attemptInteraction() {
 }
 
 window.addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && (buildingPlacement || animalPlacement || furniturePlacement || tileBrush)) {
+  if (event.key === "Escape" && (buildingPlacement || animalPlacement || furniturePlacement || tileBrush || matchingTileReplacement)) {
     event.preventDefault();
     cancelBuildingPlacement();
     cancelAnimalPlacement();
     cancelFurniturePlacement();
     cancelTileBrush();
+    cancelMatchingTileReplacement();
     return;
   }
 
@@ -2162,12 +2233,15 @@ toggleTileBlock.addEventListener("click", () => {
   updateBlockButton();
 });
 
+replaceMatchingTilesButton.addEventListener("click", armMatchingTileReplacement);
+
 document.querySelector("#close-map-editor").addEventListener("click", () => {
   mapEditor.classList.remove("is-open");
   cancelBuildingPlacement();
   cancelAnimalPlacement();
   cancelFurniturePlacement();
   cancelTileBrush();
+  cancelMatchingTileReplacement();
 });
 
 document.querySelectorAll(".editor-tab").forEach((tab) => {
@@ -2185,7 +2259,10 @@ document.querySelectorAll(".editor-tab").forEach((tab) => {
     if (target === "animals") renderPlacedAnimalList(currentScene);
     if (target === "furniture") renderPlacedFurnitureList(currentScene);
     if (target === "maps") renderMapLibrary();
-    if (target !== "tiles") cancelTileBrush();
+    if (target !== "tiles") {
+      cancelTileBrush();
+      cancelMatchingTileReplacement();
+    }
     if (target !== "buildings") cancelBuildingPlacement();
     if (target !== "animals") cancelAnimalPlacement();
     if (target !== "furniture") cancelFurniturePlacement();
@@ -2194,8 +2271,8 @@ document.querySelectorAll(".editor-tab").forEach((tab) => {
 
 document.querySelector("#create-map").addEventListener("click", createMap);
 exportMapButton.addEventListener("click", exportActiveMap);
-eraseTileTool.addEventListener("click", () => beginTileBrush({ empty: true }, eraseTileTool));
-restoreTileTool.addEventListener("click", () => beginTileBrush({ restore: true }, restoreTileTool));
+eraseTileTool.addEventListener("click", () => chooseTileDefinition({ empty: true }, eraseTileTool));
+restoreTileTool.addEventListener("click", () => chooseTileDefinition({ restore: true }, restoreTileTool));
 document.querySelectorAll(".tile-paint-mode").forEach((button) => {
   button.addEventListener("click", () => {
     tilePaintMode = button.dataset.tilePaintMode;

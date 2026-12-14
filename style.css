@@ -554,6 +554,30 @@ body.house-route .house-scene {
   cursor: default;
 }
 
+.replace-matching-tiles-button {
+  width: 100%;
+  margin-top: 7px;
+  padding: 9px 12px;
+  color: #e8e1ff;
+  background: #4c3b76;
+  border: 2px solid #9d86d8;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.replace-matching-tiles-button.is-active {
+  color: #172313;
+  background: #a8df76;
+  border-color: #e1ffb8;
+}
+
+.replace-matching-tiles-button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
 .tile-paint-modes {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

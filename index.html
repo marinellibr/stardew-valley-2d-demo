@@ -7,7 +7,7 @@
       content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover"
     />
     <title>Fazendeiro 2D — Protótipo</title>
-    <link rel="stylesheet" href="style.css?v=27" />
+    <link rel="stylesheet" href="style.css?v=28" />
   </head>
   <body>
     <main id="game" aria-label="Área do jogo">
@@ -37,11 +37,11 @@
           <button class="character-button is-active" type="button" data-character="alex" aria-label="Jogar com Alex" aria-pressed="true">
             <img src="assets/characters/portraits/alex.png" alt="" />
           </button>
-          <button class="character-button" type="button" data-character="robin" aria-label="Jogar com Robin" aria-pressed="false">
-            <img src="assets/characters/portraits/robin.png" alt="" />
-          </button>
           <button class="character-button" type="button" data-character="demetrius" aria-label="Jogar com Demetrius" aria-pressed="false">
             <img src="assets/characters/portraits/demetrius.png" alt="" />
+          </button>
+          <button class="character-button" type="button" data-character="robin" aria-label="Jogar com Robin" aria-pressed="false">
+            <img src="assets/characters/portraits/robin.png" alt="" />
           </button>
           <button class="character-button" type="button" data-character="maru" aria-label="Jogar com Maru" aria-pressed="false">
             <img src="assets/characters/portraits/maru.png" alt="" />
@@ -87,6 +87,7 @@
 
       <section class="editor-panel is-active" data-editor-panel="tiles">
         <button id="toggle-tile-block" class="block-tile-button" type="button" disabled>Bloquear tile</button>
+        <button id="replace-matching-tiles" class="replace-matching-tiles-button" type="button" aria-pressed="false" disabled>Substituir todos os tiles iguais</button>
         <p class="editor-hint">Escolha um tile e pinte o mapa clicando ou arrastando. Esc cancela o pincel.</p>
         <div class="tile-paint-modes" role="group" aria-label="Modo de aplicação dos tiles">
           <button class="tile-paint-mode is-active" type="button" data-tile-paint-mode="brush" aria-pressed="true">Pincel</button>
@@ -202,6 +203,6 @@
       </div>
     </nav>
 
-    <script src="game.js?v=27"></script>
+    <script src="game.js?v=28"></script>
   </body>
 </html>

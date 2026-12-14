@@ -91,6 +91,8 @@ Na aba **Tiles**, as ferramentas **Vazio** e **Restaurar** também funcionam com
 
 O editor de tiles possui os modos **Pincel**, para aplicar enquanto o cursor é arrastado, e **1 quadrado**, para alterar apenas um tile por clique.
 
+O botão **Substituir todos os tiles iguais** usa o tile selecionado no mapa como origem. Depois de ativá-lo, escolha qualquer tile das folhas, **Vazio** ou **Restaurar** para trocar todas as ocorrências iguais da cena atual em uma única ação.
+
 Dentro de **Tiles**, as abas **Crops**, **Bushes**, **Fruit Trees** e **Grass** expõem as quatro folhas de ambiente em uma grade de 16 px. Qualquer célula pode ser aplicada com o mesmo pincel ou individualmente, preservando a transparência sobre o piso e o salvamento independente de cada mapa.
 
 As abas **Outdoors Winter**, **Beach Winter** e **Craftables** disponibilizam as folhas de inverno, praia e objetos fabricáveis no mesmo seletor de 16 px, com os modos **Pincel** e **1 quadrado**.
