@@ -1131,6 +1131,19 @@ body.house-route .house-scene {
   cursor: pointer;
 }
 
+.export-map-button {
+  width: 100%;
+  margin-top: 10px;
+  padding: 11px;
+  color: #fff1c9;
+  background: #3c5f84;
+  border: 2px solid #86b8e8;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
 .mobile-controls {
   display: none;
 }

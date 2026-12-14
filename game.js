@@ -34,6 +34,7 @@ const furnitureSourceSheet = document.querySelector("#furniture-source-sheet");
 const furnitureSourceSelection = document.querySelector("#furniture-source-selection");
 const eraseTileTool = document.querySelector("#erase-tile-tool");
 const restoreTileTool = document.querySelector("#restore-tile-tool");
+const exportMapButton = document.querySelector("#export-map");
 
 context.imageSmoothingEnabled = false;
 spriteSheet.src = "assets/alex-sprites.png";
@@ -105,6 +106,9 @@ const SHEETS = {
   "environment-bushes": { file: "assets/tilesets/environment-bushes.png", width: 128, height: 352 },
   "environment-fruit-trees": { file: "assets/tilesets/environment-fruit-trees.png", width: 432, height: 720 },
   "environment-grass": { file: "assets/tilesets/environment-grass.png", width: 66, height: 240 },
+  "outdoors-winter": { file: "assets/tilesets/outdoors-winter.png", width: 656, height: 1664 },
+  "beach-winter": { file: "assets/tilesets/beach-winter.png", width: 272, height: 496 },
+  craftables: { file: "assets/tilesets/craftables.png", width: 128, height: 1408 },
 };
 
 const BUILDING_ASSETS = [
@@ -446,6 +450,37 @@ function createMap() {
   };
   mapLibrary.mapList.push(entry);
   activateMap(entry.id);
+}
+
+function exportActiveMap() {
+  persistMap();
+  const entry = mapLibrary.mapList.find((candidate) => candidate.id === activeMapId);
+  if (!entry) return;
+  const payload = {
+    format: "stardew-2d-map",
+    exportVersion: 1,
+    exportedAt: new Date().toISOString(),
+    map: {
+      id: entry.id,
+      name: entry.name,
+      data: entry.data,
+    },
+  };
+  const safeName = entry.name
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/gi, "-")
+    .replace(/^-|-$/g, "")
+    .toLowerCase() || "mapa";
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `${safeName}.json`;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 0);
 }
 
 function deleteMap(id) {
@@ -2128,6 +2163,7 @@ document.querySelectorAll(".editor-tab").forEach((tab) => {
 });
 
 document.querySelector("#create-map").addEventListener("click", createMap);
+exportMapButton.addEventListener("click", exportActiveMap);
 eraseTileTool.addEventListener("click", () => beginTileBrush({ empty: true }, eraseTileTool));
 restoreTileTool.addEventListener("click", () => beginTileBrush({ restore: true }, restoreTileTool));
 document.querySelectorAll(".tile-paint-mode").forEach((button) => {

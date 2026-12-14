@@ -91,6 +91,10 @@ O editor de tiles possui os modos **Pincel**, para aplicar enquanto o cursor é 
 
 Dentro de **Tiles**, as abas **Crops**, **Bushes**, **Fruit Trees** e **Grass** expõem as quatro folhas de ambiente em uma grade de 16 px. Qualquer célula pode ser aplicada com o mesmo pincel ou individualmente, preservando a transparência sobre o piso e o salvamento independente de cada mapa.
 
+As abas **Outdoors Winter**, **Beach Winter** e **Craftables** disponibilizam as folhas de inverno, praia e objetos fabricáveis no mesmo seletor de 16 px, com os modos **Pincel** e **1 quadrado**.
+
+Na aba **Mapas**, o botão **Exportar mapa (.json)** baixa o mapa ativo completo, incluindo tiles, bloqueios, construções, móveis e animais, pronto para arquivamento ou integração futura.
+
 ### Furniture
 
 A folha `furniture.png` não aparece mais como tiles isolados. A aba **Furniture** exibe a folha inteira e permite arrastar uma seleção com snap de 16 px ao redor de qualquer objeto ou visão. Assim, vistas frontais e laterais são recortadas separadamente e cada seleção vira um móvel completo, posicionado com snap e salvo em uma camada própria acima do piso e das construções. Cada móvel pode ser removido sem alterar as camadas inferiores.

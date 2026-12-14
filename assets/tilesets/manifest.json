@@ -60,6 +60,24 @@
       "width": 66,
       "height": 240,
       "categories": ["grass", "weeds"]
+    },
+    "outdoors-winter": {
+      "file": "outdoors-winter.png",
+      "width": 656,
+      "height": 1664,
+      "categories": ["winter", "terrain", "snow", "outdoor-structures"]
+    },
+    "beach-winter": {
+      "file": "beach-winter.png",
+      "width": 272,
+      "height": 496,
+      "categories": ["winter", "beach", "snow", "buildings"]
+    },
+    "craftables": {
+      "file": "craftables.png",
+      "width": 128,
+      "height": 1408,
+      "categories": ["craftables", "machines", "decorations", "storage"]
     }
   },
   "extractedTiles": {
