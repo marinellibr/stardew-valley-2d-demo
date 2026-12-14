@@ -43,7 +43,6 @@ const furnitureSourceSelection = document.querySelector("#furniture-source-selec
 const eraseTileTool = document.querySelector("#erase-tile-tool");
 const restoreTileTool = document.querySelector("#restore-tile-tool");
 const collisionTileTool = document.querySelector("#collision-tile-tool");
-const devViewToggle = document.querySelector("#dev-view-toggle");
 const exportMapButton = document.querySelector("#export-map");
 
 context.imageSmoothingEnabled = false;
@@ -124,6 +123,9 @@ const SHEETS = {
   craftables: { file: "assets/tilesets/craftables.png", width: 128, height: 1408 },
   "island-winter": { file: "assets/tilesets/island-winter.png", width: 512, height: 640 },
   "flooring-1": { file: "assets/tilesets/flooring-1.png", width: 512, height: 256 },
+  "walls-floors": { file: "assets/tilesets/walls-floors.png", width: 256, height: 848 },
+  "town-interiors": { file: "assets/tilesets/town-interiors.png", width: 512, height: 1744 },
+  "farmhouse-1": { file: "assets/tilesets/farmhouse-1.png", width: 192, height: 352 },
 };
 
 const BUILDING_ASSETS = [
@@ -313,7 +315,6 @@ let tilePaintMode = "brush";
 let tilePaintLayer = "foreground";
 let tileBrush = null;
 let matchingTileReplacement = null;
-let devViewEnabled = true;
 let suppressNextTileClick = false;
 let currentScene = "outdoor";
 
@@ -2347,12 +2348,14 @@ collisionTileTool.addEventListener("click", () => {
   beginTileBrush({ collision: true }, collisionTileTool);
 });
 
-devViewToggle.addEventListener("click", () => {
-  devViewEnabled = !devViewEnabled;
-  document.body.classList.toggle("dev-view-off", !devViewEnabled);
-  devViewToggle.classList.toggle("is-active", devViewEnabled);
-  devViewToggle.setAttribute("aria-pressed", String(devViewEnabled));
-  devViewToggle.textContent = devViewEnabled ? "DEV · ON" : "DEV · OFF";
+document.querySelectorAll(".dev-layer-toggle").forEach((button) => {
+  button.addEventListener("click", () => {
+    const enabled = button.getAttribute("aria-pressed") !== "true";
+    const layer = button.dataset.devLayer;
+    button.classList.toggle("is-active", enabled);
+    button.setAttribute("aria-pressed", String(enabled));
+    document.body.classList.toggle(`dev-hide-${layer}`, !enabled);
+  });
 });
 document.querySelectorAll(".tile-paint-mode").forEach((button) => {
   button.addEventListener("click", () => {

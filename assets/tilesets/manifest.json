@@ -90,6 +90,24 @@
       "width": 512,
       "height": 256,
       "categories": ["flooring", "paths", "interior-surfaces"]
+    },
+    "walls-floors": {
+      "file": "walls-floors.png",
+      "width": 256,
+      "height": 848,
+      "categories": ["walls", "floors", "interior-surfaces", "patterns"]
+    },
+    "town-interiors": {
+      "file": "town-interiors.png",
+      "width": 512,
+      "height": 1744,
+      "categories": ["town", "interiors", "furniture", "decorations", "floors"]
+    },
+    "farmhouse-1": {
+      "file": "farmhouse-1.png",
+      "width": 192,
+      "height": 352,
+      "categories": ["farmhouse", "interior", "walls", "beds", "appliances"]
     }
   },
   "extractedTiles": {

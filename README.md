@@ -93,13 +93,15 @@ O editor de tiles possui os modos **Pincel**, para aplicar enquanto o cursor é 
 
 O botão **Substituir todos os tiles iguais** usa o tile selecionado no mapa como origem. Depois de ativá-lo, escolha qualquer tile das folhas, **Vazio** ou **Restaurar** para trocar todas as ocorrências iguais da cena atual em uma única ação.
 
-O botão **DEV** no canto superior direito mostra ou esconde as bordas da grade, a seleção e os indicadores de colisão. A ferramenta **Colisão** funciona com **Pincel** e **1 quadrado**, adicionando limites invisíveis por cima do mapa sem alterar as camadas visuais.
+O painel **DEV** no canto superior direito possui controles independentes para **Grade**, **Seleção** e **Colisões**. A ferramenta **Colisão** funciona com **Pincel** e **1 quadrado**, adicionando limites invisíveis por cima do mapa sem alterar as camadas visuais.
 
 Dentro de **Tiles**, as abas **Crops**, **Bushes**, **Fruit Trees** e **Grass** expõem as quatro folhas de ambiente em uma grade de 16 px. Qualquer célula pode ser aplicada com o mesmo pincel ou individualmente, preservando a transparência sobre o piso e o salvamento independente de cada mapa.
 
 As abas **Outdoors Winter**, **Beach Winter** e **Craftables** disponibilizam as folhas de inverno, praia e objetos fabricáveis no mesmo seletor de 16 px, com os modos **Pincel** e **1 quadrado**.
 
 As abas **Island Winter** e **Flooring (1)** acrescentam o cenário de ilha no inverno e a folha adicional de pisos.
+
+As abas **Walls & Floors**, **Town Interiors** e **Farmhouse (1)** disponibilizam paredes, pisos e elementos de interiores no mesmo seletor de 16 px e nas duas camadas do editor.
 
 O seletor de camada alterna entre **Principal** e **Fundo transparente**. O segundo modo pinta uma textura por baixo do tile principal, preservando suas áreas opacas; **Restaurar** remove apenas o fundo personalizado quando essa camada está ativa.
 

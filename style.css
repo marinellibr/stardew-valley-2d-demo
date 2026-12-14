@@ -24,23 +24,40 @@ body {
   background: #43bd21;
 }
 
-.dev-view-toggle {
+.dev-view-controls {
   position: fixed;
   top: 16px;
   right: 16px;
   z-index: 40;
-  padding: 9px 13px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px;
   color: #d5c9b8;
   background: rgb(34 27 23 / 90%);
   border: 2px solid #755f50;
   border-radius: 8px;
-  font-size: 11px;
-  font-weight: 900;
-  cursor: pointer;
   box-shadow: 0 3px 0 rgb(0 0 0 / 30%);
 }
 
-.dev-view-toggle.is-active {
+.dev-view-controls strong {
+  padding: 0 5px;
+  color: #f2d7a7;
+  font-size: 10px;
+}
+
+.dev-layer-toggle {
+  padding: 6px 8px;
+  color: #b5a89d;
+  background: #352b25;
+  border: 1px solid #6d594c;
+  border-radius: 5px;
+  font-size: 9px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.dev-layer-toggle.is-active {
   color: #dfffd2;
   background: #31522f;
   border-color: #8ad76a;
@@ -357,15 +374,19 @@ body.house-route .house-scene {
   border-radius: 2px;
 }
 
-body.dev-view-off .tile-coordinate {
+body.dev-hide-grid .tile-coordinate:not(.is-selected) {
   box-shadow: none;
 }
 
-body.dev-view-off .tile-coordinate.is-selected {
+body.dev-hide-selection:not(.dev-hide-grid) .tile-coordinate.is-selected {
+  box-shadow: inset 0 0 0 1px #ff2a2a;
+}
+
+body.dev-hide-grid.dev-hide-selection .tile-coordinate.is-selected {
   box-shadow: none;
 }
 
-body.dev-view-off .tile-coordinate.is-blocked::after {
+body.dev-hide-collisions .tile-coordinate.is-blocked::after {
   display: none;
 }
 
@@ -1399,7 +1420,7 @@ body.dev-view-off .tile-coordinate.is-blocked::after {
     background: #000;
   }
 
-  .dev-view-toggle {
+  .dev-view-controls {
     display: none;
   }
 
