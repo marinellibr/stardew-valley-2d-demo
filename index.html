@@ -7,7 +7,7 @@
       content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover"
     />
     <title>Fazendeiro 2D — Protótipo</title>
-    <link rel="stylesheet" href="style.css?v=32" />
+    <link rel="stylesheet" href="style.css?v=34" />
   </head>
   <body>
     <main id="game" aria-label="Área do jogo">
@@ -204,9 +204,18 @@
       </section>
 
       <section class="editor-panel" data-editor-panel="maps">
+        <button id="create-village" class="create-map-button" type="button">
+          <img src="maps/vila-das-cerejeiras.png" alt="" loading="lazy" />
+          + Criar cópia da Vila das Cerejeiras
+        </button>
         <p class="editor-hint">Cada mapa mantém seus próprios tiles, bloqueios, construções, móveis e animais.</p>
+        <div class="map-file-actions">
+          <input id="map-file" type="file" accept=".json,application/json" hidden />
+          <button id="import-map" type="button" aria-describedby="map-import-status">↑ Carregar JSON</button>
+          <button id="export-map" type="button">↓ Exportar JSON</button>
+        </div>
+        <p id="map-import-status" class="editor-hint" role="status"></p>
         <div id="map-library" class="map-library"></div>
-        <button id="export-map" class="export-map-button" type="button">↓ Exportar mapa (.json)</button>
         <button id="create-map" class="create-map-button" type="button">+ Criar novo mapa</button>
       </section>
     </aside>
@@ -228,6 +237,7 @@
       </div>
     </nav>
 
-    <script src="game.js?v=32"></script>
+    <script src="maps/vila-das-cerejeiras.js?v=33"></script>
+    <script src="game.js?v=34"></script>
   </body>
 </html>

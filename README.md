@@ -8,6 +8,14 @@ Protótipo simples em HTML, CSS e JavaScript puro.
 
 Abra o arquivo `index.html` no navegador.
 
+### Vila das Cerejeiras
+
+No computador, clique em qualquer tile e abra **Mapas → Criar cópia da Vila das Cerejeiras**. Cada cópia é editável e fica salva separadamente no navegador. A vila abre com a grade e os indicadores de colisão ocultos. Use o painel DEV para exibi-los.
+
+[Mapa em JSON](maps/vila-das-cerejeiras.json) · [Prévia da vila](maps/vila-das-cerejeiras.png)
+
+O modelo usa a grade de 65 × 30. As três casas usam recortes de `cabins` e, assim como o poço, têm colisões vinculadas à construção. Remover uma construção libera sua área. A cópia compacta em `maps/vila-das-cerejeiras.js` permite usar o modelo ao abrir o HTML localmente.
+
 ## Controles
 
 - WASD
@@ -105,7 +113,7 @@ As abas **Walls & Floors**, **Town Interiors** e **Farmhouse (1)** disponibiliza
 
 O seletor de camada alterna entre **Principal** e **Fundo transparente**. O segundo modo pinta uma textura por baixo do tile principal, preservando suas áreas opacas; **Restaurar** remove apenas o fundo personalizado quando essa camada está ativa.
 
-Na aba **Mapas**, o botão **Exportar mapa (.json)** baixa o mapa ativo completo, incluindo tiles, bloqueios, construções, móveis e animais, pronto para arquivamento ou integração futura.
+Na aba **Mapas**, **Exportar JSON** baixa o mapa ativo completo, incluindo tiles, bloqueios, construções, móveis e animais. **Carregar JSON** abre o arquivo como uma cópia editável e salva no navegador. Mapas com o mesmo nome recebem um número. Também é possível carregar o mapa ativo de uma biblioteca como `map.json`.
 
 ### Furniture
 

@@ -44,6 +44,9 @@ const eraseTileTool = document.querySelector("#erase-tile-tool");
 const restoreTileTool = document.querySelector("#restore-tile-tool");
 const collisionTileTool = document.querySelector("#collision-tile-tool");
 const exportMapButton = document.querySelector("#export-map");
+const importMapButton = document.querySelector("#import-map");
+const mapFile = document.querySelector("#map-file");
+const importStatus = document.querySelector("#map-import-status");
 
 context.imageSmoothingEnabled = false;
 characterSheets.alex.src = "assets/alex-sprites.png";
@@ -184,6 +187,8 @@ const furnitureSheet = new Image();
 furnitureSheet.src = "assets/tilesets/furniture.png";
 const buildingSheet = new Image();
 buildingSheet.src = "assets/tilesets/farm-buildings.png";
+const cabinSheet = new Image();
+cabinSheet.src = SHEETS.cabins.file;
 
 // Cada entrada descreve o retângulo completo de um móvel, nunca um tile isolado.
 const FURNITURE_ASSETS = [
@@ -388,8 +393,10 @@ function persistMap() {
     if (activeEntry) activeEntry.data = mapState;
     mapLibrary.activeMapId = activeMapId;
     localStorage.setItem(STORAGE_KEY, JSON.stringify(mapLibrary));
+    return true;
   } catch (error) {
     console.warn("Não foi possível salvar o mapa no localStorage.", error);
+    return false;
   }
 }
 
@@ -407,6 +414,7 @@ function emptyMapState() {
 }
 
 function renderMapLibrary() {
+  importStatus.textContent = "";
   const fragment = document.createDocumentFragment();
   mapLibrary.mapList.forEach((entry) => {
     const card = document.createElement("div");
@@ -443,9 +451,9 @@ function renderMapLibrary() {
   mapLibraryElement.replaceChildren(fragment);
 }
 
-function activateMap(id) {
+function activateMap(id, { saved = false } = {}) {
   if (id === activeMapId) return;
-  persistMap();
+  if (!saved) persistMap();
   const entry = mapLibrary.mapList.find((candidate) => candidate.id === id);
   if (!entry) return;
 
@@ -471,6 +479,126 @@ function createMap() {
   };
   mapLibrary.mapList.push(entry);
   activateMap(entry.id);
+}
+
+function uniqueMapName(name) {
+  let number = 2;
+  let candidate = name;
+  while (mapLibrary.mapList.some((map) => map.name === candidate)) {
+    candidate = `${name} (${number++})`;
+  }
+  return candidate;
+}
+
+function createVillage() {
+  const entry = createVillageTemplate();
+  entry.name = uniqueMapName(entry.name);
+  entry.id = `${entry.id}-${Date.now()}`;
+  entry.data = migrateSingleMap(entry.data);
+  mapLibrary.mapList.push(entry);
+  activateMap(entry.id);
+  mapEditor.classList.remove("is-open");
+  // Abre a paisagem limpa. Os controles DEV continuam disponíveis.
+  document.querySelectorAll('.dev-layer-toggle[aria-pressed="true"]:not([data-dev-layer="selection"])')
+    .forEach((button) => button.click());
+}
+
+function validMapScene(scene, columns, rows, tileSize) {
+  const validKey = (key) => {
+    if (typeof key !== "string" || !/^\d+,\d+$/.test(key)) return false;
+    const [x, y] = key.split(",").map(Number);
+    return x < columns && y < rows;
+  };
+  const validLayer = (layer) => {
+    if (!layer || typeof layer.sheet !== "string" || !Object.hasOwn(SHEETS, layer.sheet)) return false;
+    const { width, height } = SHEETS[layer.sheet];
+    return Number.isInteger(layer.x) && layer.x >= 0 && layer.x < width &&
+      Number.isInteger(layer.y) && layer.y >= 0 && layer.y < height;
+  };
+  if (!scene?.tiles || typeof scene.tiles !== "object" || Array.isArray(scene.tiles) ||
+      !Array.isArray(scene.blocked) || !scene.blocked.every(validKey)) return false;
+  for (const [key, tile] of Object.entries(scene.tiles)) {
+    if (!validKey(key) || !tile || (tile.background != null && !validLayer(tile.background))) return false;
+    if (tile.sheet != null ? !validLayer(tile) : !tile.background && tile.empty !== true) return false;
+  }
+
+  for (const [kind, catalog] of [
+    ["buildings", BUILDING_ASSETS], ["animals", ANIMAL_ASSETS], ["furniture", FURNITURE_ASSETS],
+  ]) {
+    const items = scene[kind] ?? [];
+    if (!Array.isArray(items)) return false;
+    const ids = new Set();
+    for (const item of items) {
+      if (!item || typeof item.id !== "string" || ids.has(item.id) || typeof item.asset !== "string" ||
+          !Number.isFinite(item.x) || !Number.isFinite(item.y) ||
+          item.x < -tileSize || item.y < -tileSize || item.x >= columns * tileSize || item.y >= rows * tileSize) return false;
+      ids.add(item.id);
+      if (item.footprint && (!Array.isArray(item.footprint) || item.footprint.length !== 4 ||
+          !item.footprint.every(Number.isInteger))) return false;
+      if (catalog.some((asset) => asset.name === item.asset)) continue;
+      const source = item.source;
+      if (kind === "animals" || !source) return false;
+      const { x, y, width, height, cells, sheet } = source;
+      const bounds = kind === "furniture" ? { width: 980, height: 1488 } :
+        SHEETS[sheet === "cabins" ? "cabins" : "farm-buildings"];
+      if (![x, y, width, height].every(Number.isInteger) || x < 0 || y < 0 ||
+          width <= 0 || height <= 0 || x + width > bounds.width || y + height > bounds.height) return false;
+      if (cells != null && (!Array.isArray(cells) || !cells.every((cell) =>
+        Number.isInteger(cell?.x) && Number.isInteger(cell.y) &&
+        cell.x >= x && cell.x < x + width && cell.y >= y && cell.y < y + height))) return false;
+      // Somente coordenadas da folha local podem ser usadas nos recortes importados.
+      item.source = { x, y, width, height, cells, sheet };
+    }
+  }
+  return true;
+}
+
+function parseMapFile(text, fileName) {
+  const payload = JSON.parse(text);
+  let entry;
+  if (payload?.format === "stardew-2d-map" && payload.exportVersion === 1) {
+    entry = payload.map;
+  } else if (payload?.version === 3 && Array.isArray(payload.mapList)) {
+    entry = payload.mapList.find((map) => map?.id === payload.activeMapId);
+  } else if (payload?.maps) {
+    entry = { data: payload };
+  }
+  const data = entry?.data;
+  if (!data?.maps?.outdoor || !data.maps.house || !Number.isInteger(data.version) ||
+      data.version < 1 || data.version > DEFAULT_MAP.version || ![16, 32, 64].includes(data.tileSize) ||
+      data.dimensions?.columns !== DEFAULT_MAP_COLUMNS || data.dimensions.rows !== DEFAULT_MAP_ROWS ||
+      !validMapScene(data.maps.outdoor, DEFAULT_MAP_COLUMNS, DEFAULT_MAP_ROWS, data.tileSize) ||
+      !validMapScene(data.maps.house, 8, 6, data.tileSize)) {
+    throw new Error("Mapa incompatível. Escolha um JSON de mapa exportado pelo editor.");
+  }
+  data.maps = { outdoor: data.maps.outdoor, house: data.maps.house };
+  for (const scene of Object.values(data.maps)) scene.buildings ??= [];
+  const name = (typeof entry.name === "string" && entry.name.trim()) || fileName.replace(/\.json$/i, "") || "Mapa";
+  return { id: `import-${Date.now()}`, name: uniqueMapName(name), data: migrateSingleMap(data) };
+}
+
+async function importMapFile() {
+  const [file] = mapFile.files;
+  if (!file) return;
+  mapFile.value = "";
+  importMapButton.disabled = true;
+  importStatus.classList.remove("is-error");
+  importStatus.textContent = "Carregando mapa…";
+  try {
+    const entry = parseMapFile(await file.text(), file.name);
+    mapLibrary.mapList.push(entry);
+    if (!persistMap()) {
+      mapLibrary.mapList.pop();
+      throw new Error("Não foi possível salvar o mapa. Verifique o espaço disponível no navegador.");
+    }
+    activateMap(entry.id, { saved: true });
+    importStatus.textContent = `Mapa carregado como “${entry.name}”.`;
+  } catch (error) {
+    importStatus.classList.add("is-error");
+    importStatus.textContent = error instanceof SyntaxError ? "JSON inválido. Confira o arquivo e tente novamente." : error.message;
+  } finally {
+    importMapButton.disabled = false;
+  }
 }
 
 function exportActiveMap() {
@@ -535,6 +663,12 @@ function isMapTileBlocked(scene, x, y) {
   if (sceneMap(scene).blocked.includes(`${x},${y}`)) return true;
 
   return sceneMap(scene).buildings.some((building) => {
+    if (building.footprint) {
+      const [dx, dy, width, height] = building.footprint;
+      const left = building.x / TILE_SIZE + dx;
+      const top = building.y / TILE_SIZE + dy;
+      return x >= left && x < left + width && y >= top && y < top + height;
+    }
     const asset = BUILDING_ASSETS.find((candidate) => candidate.name === building.asset);
     if (!asset?.blockedTiles) return false;
     const originX = building.x / TILE_SIZE;
@@ -655,13 +789,14 @@ function drawBuildingCrop(target, asset) {
     if (!asset.image.src) asset.image.src = asset.file;
     return;
   }
-  if (!buildingSheet.complete || !buildingSheet.naturalWidth) return;
+  const sheet = asset.sheet === "cabins" ? cabinSheet : buildingSheet;
+  if (!sheet.complete || !sheet.naturalWidth) return;
   if (asset.cells?.length) {
     asset.cells.forEach((cell) => {
       const cellWidth = Math.min(16, 919 - cell.x);
       const cellHeight = Math.min(16, 412 - cell.y);
       drawingContext.drawImage(
-        buildingSheet,
+        sheet,
         cell.x,
         cell.y,
         cellWidth,
@@ -675,7 +810,7 @@ function drawBuildingCrop(target, asset) {
     return;
   }
   drawingContext.drawImage(
-    buildingSheet,
+    sheet,
     asset.x,
     asset.y,
     asset.width,
@@ -704,8 +839,9 @@ function makeBuildingElement(asset, className = "placed-building") {
   cropCanvas.style.width = `${asset.width}px`;
   cropCanvas.style.height = `${asset.height}px`;
   drawBuildingCrop(cropCanvas, asset);
-  if (!buildingSheet.complete) {
-    buildingSheet.addEventListener("load", () => drawBuildingCrop(cropCanvas, asset), { once: true });
+  const sheet = asset.sheet === "cabins" ? cabinSheet : buildingSheet;
+  if (!sheet.complete) {
+    sheet.addEventListener("load", () => drawBuildingCrop(cropCanvas, asset), { once: true });
   }
   return cropCanvas;
 }
@@ -2340,6 +2476,9 @@ document.querySelectorAll(".editor-tab").forEach((tab) => {
 });
 
 document.querySelector("#create-map").addEventListener("click", createMap);
+document.querySelector("#create-village").addEventListener("click", createVillage);
+importMapButton.addEventListener("click", () => mapFile.click());
+mapFile.addEventListener("change", importMapFile);
 exportMapButton.addEventListener("click", exportActiveMap);
 eraseTileTool.addEventListener("click", () => chooseTileDefinition({ empty: true }, eraseTileTool));
 restoreTileTool.addEventListener("click", () => chooseTileDefinition({ restore: true }, restoreTileTool));

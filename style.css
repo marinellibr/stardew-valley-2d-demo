@@ -1297,10 +1297,28 @@ body.dev-hide-collisions .tile-coordinate.is-blocked::after {
   cursor: pointer;
 }
 
-.export-map-button {
+#create-village {
+  margin-top: 0;
+  padding: 4px 4px 9px;
+}
+
+#create-village img {
+  display: block;
   width: 100%;
-  margin-top: 10px;
-  padding: 11px;
+  aspect-ratio: 65 / 30;
+  border-radius: 5px;
+  margin-bottom: 8px;
+}
+
+.map-file-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.map-file-actions button {
+  padding: 11px 4px;
   color: #fff1c9;
   background: #3c5f84;
   border: 2px solid #86b8e8;
@@ -1308,6 +1326,19 @@ body.dev-hide-collisions .tile-coordinate.is-blocked::after {
   font-size: 12px;
   font-weight: 900;
   cursor: pointer;
+}
+
+#map-import-status:empty {
+  display: none;
+}
+
+#map-import-status {
+  overflow-wrap: anywhere;
+  color: #adea8a;
+}
+
+#map-import-status.is-error {
+  color: #ffa49a;
 }
 
 .mobile-controls {
