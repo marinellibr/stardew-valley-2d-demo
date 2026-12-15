@@ -61,6 +61,24 @@
       "height": 240,
       "categories": ["grass", "weeds"]
     },
+    "environment-forage": {
+      "file": "environment-forage.png",
+      "width": 160,
+      "height": 220,
+      "categories": ["forage", "flowers", "mushrooms", "berries"]
+    },
+    "misc-objects": {
+      "file": "misc-objects.png",
+      "width": 512,
+      "height": 624,
+      "categories": ["crops", "food", "equipment", "decorations"]
+    },
+    "artifacts": {
+      "file": "artifacts.png",
+      "width": 404,
+      "height": 97,
+      "categories": ["artifacts", "decorations"]
+    },
     "outdoors-winter": {
       "file": "outdoors-winter.png",
       "width": 656,

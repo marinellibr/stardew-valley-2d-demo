@@ -19,6 +19,8 @@ const houseBuildingsLayer = document.querySelector("#house-buildings-layer");
 const outdoorAnimalsLayer = document.querySelector("#outdoor-animals-layer");
 const houseAnimalsLayer = document.querySelector("#house-animals-layer");
 const outdoorFurnitureLayer = document.querySelector("#outdoor-furniture-layer");
+const outdoorForeground = document.querySelector("#outdoor-foreground");
+const depthItems = [];
 const houseFurnitureLayer = document.querySelector("#house-furniture-layer");
 const mapEditor = document.querySelector("#map-editor");
 const selectedTileLabel = document.querySelector("#selected-tile-label");
@@ -121,6 +123,10 @@ const SHEETS = {
   "environment-bushes": { file: "assets/tilesets/environment-bushes.png", width: 128, height: 352 },
   "environment-fruit-trees": { file: "assets/tilesets/environment-fruit-trees.png", width: 432, height: 720 },
   "environment-grass": { file: "assets/tilesets/environment-grass.png", width: 66, height: 240 },
+  "environment-forage": { file: "assets/tilesets/environment-forage.png", width: 160, height: 220 },
+  fishermen: { file: "assets/characters/fishermen.png", width: 128, height: 256 },
+  "misc-objects": { file: "assets/tilesets/misc-objects.png", width: 512, height: 624 },
+  artifacts: { file: "assets/tilesets/artifacts.png", width: 404, height: 97 },
   "outdoors-winter": { file: "assets/tilesets/outdoors-winter.png", width: 656, height: 1664 },
   "beach-winter": { file: "assets/tilesets/beach-winter.png", width: 272, height: 496 },
   craftables: { file: "assets/tilesets/craftables.png", width: 128, height: 1408 },
@@ -185,6 +191,16 @@ const ANIMAL_ASSETS = [
 
 const furnitureSheet = new Image();
 furnitureSheet.src = "assets/tilesets/furniture.png";
+const decorationSheets = new Map();
+function decorationSheet(id) {
+  if (!id || !Object.hasOwn(SHEETS, id)) return furnitureSheet;
+  if (!decorationSheets.has(id)) {
+    const image = new Image();
+    image.src = SHEETS[id].file;
+    decorationSheets.set(id, image);
+  }
+  return decorationSheets.get(id);
+}
 const buildingSheet = new Image();
 buildingSheet.src = "assets/tilesets/farm-buildings.png";
 const cabinSheet = new Image();
@@ -203,6 +219,34 @@ const FURNITURE_ASSETS = [
   { name: "green-armchair-side", label: "Poltrona verde lateral", x: 224, y: 144, width: 32, height: 32 },
   { name: "orange-armchair-side", label: "Poltrona laranja lateral", x: 320, y: 144, width: 32, height: 32 },
   { name: "brown-armchair", label: "Poltrona marrom", x: 384, y: 144, width: 32, height: 32 },
+  { name: "pescador-lago", label: "Pescador de amarelo", sheet: "fishermen", x: 32, y: 0, width: 16, height: 64 },
+  { name: "pescador-rio", label: "Pescador de verde", sheet: "fishermen", x: 0, y: 160, width: 32, height: 32 },
+  { name: "pescador-mar", label: "Pescador de azul", sheet: "fishermen", x: 64, y: 0, width: 16, height: 64 },
+  { name: "forage-vermelho", label: "Cogumelo vermelho", sheet: "environment-forage", x: 88, y: 98, width: 16, height: 16 },
+  { name: "forage-chanterelle", label: "Cantarelo", sheet: "environment-forage", x: 64, y: 98, width: 16, height: 16 },
+  { name: "forage-amora", label: "Amora", sheet: "environment-forage", x: 85, y: 36, width: 16, height: 16 },
+  { name: "forage-framboesa", label: "Framboesas", sheet: "environment-forage", x: 60, y: 36, width: 16, height: 16 },
+  { name: "forage-narciso", label: "Narciso", sheet: "environment-forage", x: 35, y: 68, width: 16, height: 16 },
+  { name: "forage-violeta", label: "Violeta", sheet: "environment-forage", x: 87, y: 68, width: 16, height: 16 },
+  { name: "forage-pinha", label: "Pinha", sheet: "environment-forage", x: 65, y: 158, width: 16, height: 16 },
+  { name: "forage-flor", label: "Flor silvestre", sheet: "environment-forage", x: 8, y: 66, width: 16, height: 16 },
+  { name: "forage-alho", label: "Alho silvestre", sheet: "environment-forage", x: 34, y: 6, width: 16, height: 16 },
+  { name: "forage-morel", label: "Morchela", sheet: "environment-forage", x: 36, y: 97, width: 16, height: 16 },
+  { name: "forage-dente", label: "Dente-de-leão", sheet: "environment-forage", x: 62, y: 66, width: 16, height: 16 },
+  { name: "forage-samambaia", label: "Samambaia", sheet: "environment-forage", x: 134, y: 66, width: 16, height: 16 },
+  { name: "forage-ameixa", label: "Ameixa", sheet: "environment-forage", x: 130, y: 37, width: 16, height: 16 },
+  { name: "forage-uva", label: "Uvas", sheet: "environment-forage", x: 34, y: 37, width: 16, height: 16 },
+  { name: "objeto-cesto", label: "Cesto de colheita", sheet: "misc-objects", x: 352, y: 512, width: 16, height: 16 },
+  { name: "objeto-mel", label: "Pote de mel", sheet: "misc-objects", x: 64, y: 224, width: 16, height: 16 },
+  { name: "objeto-madeira", label: "Lenha", sheet: "misc-objects", x: 336, y: 256, width: 16, height: 16 },
+  { name: "objeto-trigo", label: "Feixe de trigo", sheet: "misc-objects", x: 352, y: 160, width: 16, height: 16 },
+  { name: "objeto-peixe", label: "Peixe do lago", sheet: "misc-objects", x: 144, y: 80, width: 16, height: 16 },
+  { name: "objeto-lanterna", label: "Lanterna", sheet: "misc-objects", x: 240, y: 480, width: 16, height: 16 },
+  { name: "objeto-ancora", label: "Âncora", sheet: "artifacts", x: 344, y: 12, width: 16, height: 16 },
+  { name: "objeto-concha", label: "Concha", sheet: "artifacts", x: 120, y: 68, width: 16, height: 16 },
+  { name: "objeto-vaso", label: "Vaso de barro", sheet: "artifacts", x: 218, y: 42, width: 16, height: 16 },
+  { name: "objeto-rocha", label: "Pedra pequena", sheet: "misc-objects", x: 112, y: 256, width: 16, height: 16 },
+  { name: "objeto-galho", label: "Galho", sheet: "misc-objects", x: 64, y: 256, width: 16, height: 16 },
 ];
 
 const LEGACY_CABIN_BLOCKED = [
@@ -509,6 +553,13 @@ function validMapScene(scene, columns, rows, tileSize) {
     const [x, y] = key.split(",").map(Number);
     return x < columns && y < rows;
   };
+  if (scene.interactions != null) {
+    if (typeof scene.interactions !== "object" || Array.isArray(scene.interactions)) return false;
+    for (const [key, message] of Object.entries(scene.interactions)) {
+      if (!validKey(key) || typeof message?.text !== "string" || !message.text.trim() ||
+          typeof message.panel !== "string" || !Object.hasOwn(MESSAGE_PANELS, message.panel)) return false;
+    }
+  }
   const validLayer = (layer) => {
     if (!layer || typeof layer.sheet !== "string" || !Object.hasOwn(SHEETS, layer.sheet)) return false;
     const { width, height } = SHEETS[layer.sheet];
@@ -536,12 +587,13 @@ function validMapScene(scene, columns, rows, tileSize) {
       ids.add(item.id);
       if (item.footprint && (!Array.isArray(item.footprint) || item.footprint.length !== 4 ||
           !item.footprint.every(Number.isInteger))) return false;
-      if (catalog.some((asset) => asset.name === item.asset)) continue;
+      if ((kind !== "furniture" || !item.source) && catalog.some((asset) => asset.name === item.asset)) continue;
       const source = item.source;
       if (kind === "animals" || !source) return false;
       const { x, y, width, height, cells, sheet } = source;
-      const bounds = kind === "furniture" ? { width: 980, height: 1488 } :
-        SHEETS[sheet === "cabins" ? "cabins" : "farm-buildings"];
+      const bounds = kind === "furniture"
+        ? (Object.hasOwn(SHEETS, sheet) ? SHEETS[sheet] : { width: 980, height: 1488 })
+        : SHEETS[sheet === "cabins" ? "cabins" : "farm-buildings"];
       if (![x, y, width, height].every(Number.isInteger) || x < 0 || y < 0 ||
           width <= 0 || height <= 0 || x + width > bounds.width || y + height > bounds.height) return false;
       if (cells != null && (!Array.isArray(cells) || !cells.every((cell) =>
@@ -729,6 +781,8 @@ function outdoorWorldSize() {
 function renderMapLayer(scene) {
   const layer = scene === "house" ? houseMapLayer : outdoorMapLayer;
   const map = sceneMap(scene);
+  if (scene === "outdoor") game.classList.toggle("water-surroundings", map.surroundings === "water");
+  if (scene === "outdoor") game.classList.toggle("has-depth", map.depthSorting === true);
   const { columns, rows } = mapDimensions(scene);
   const fragment = document.createDocumentFragment();
   layer.replaceChildren();
@@ -757,6 +811,7 @@ function refreshGridState(scene) {
     const x = Number(tile.dataset.x);
     const y = Number(tile.dataset.y);
     tile.classList.toggle("is-blocked", isMapTileBlocked(scene, x, y));
+    tile.classList.toggle("has-message", Boolean(sceneMap(scene).interactions?.[x + "," + y]));
     tile.classList.toggle(
       "is-selected",
       selectedMapTile?.scene === scene && selectedMapTile.x === x && selectedMapTile.y === y,
@@ -919,13 +974,46 @@ function renderPlacedBuildingList(scene = currentScene) {
   placedBuildingList.replaceChildren(fragment);
 }
 
-function drawFurniture(target, asset) {
+// Interior em pixels nativos. A moldura e o vidro vêm da folha de móveis.
+function drawAquariumWater(ctx) {
+  const bands = ["#49e3ef", "#27a9dc", "#197bc2", "#1557a1", "#163d80"];
+  bands.forEach((color, i) => {
+    ctx.fillStyle = color;
+    ctx.fillRect(4, 13 + i * 5, 56, i === 4 ? 7 : 5);
+  });
+  ctx.fillStyle = "#a4f7fc";
+  for (const [x, y, w] of [[6, 14, 10], [19, 15, 3], [30, 14, 8], [48, 15, 5],
+    [16, 20, 1], [18, 17, 1], [40, 25, 2], [39, 22, 1], [41, 19, 1]]) {
+    ctx.fillRect(x, y, w, 1);
+  }
+  ctx.fillStyle = "#b59a7b";
+  ctx.fillRect(4, 38, 56, 2);
+  ctx.fillStyle = "#ffe9a2";
+  for (const x of [13, 15, 19, 26, 30, 40, 43, 47]) ctx.fillRect(x, 37, 2, 1);
+}
+
+function drawTankFish(ctx, x, y, direction, color) {
+  const colors = { a: color, b: "#fff4bb", c: "#14223b", d: "#c34949" };
+  const rows = ["   dd    ", "  aaabaa ", " acababaa", "  babaa a", "   dd    "];
+  rows.forEach((row, j) => {
+    for (let i = 0; i < row.length; i++) {
+      if (row[i] === " ") continue;
+      ctx.fillStyle = colors[row[i]];
+      ctx.fillRect(x + direction * i, y + j, 1, 1);
+    }
+  });
+}
+
+function drawFurniture(target, asset, sheet) {
   const drawingContext = target.getContext("2d");
   drawingContext.imageSmoothingEnabled = false;
   drawingContext.clearRect(0, 0, asset.width, asset.height);
-  if (!furnitureSheet.complete || !furnitureSheet.naturalWidth) return;
+  if (!sheet.complete || !sheet.naturalWidth) return;
+  const aquarium = sheet === furnitureSheet && asset.x === 690 && asset.y === 208 &&
+    asset.width === 64 && asset.height === 48;
+  if (aquarium) drawAquariumWater(drawingContext);
   drawingContext.drawImage(
-    furnitureSheet,
+    sheet,
     asset.x,
     asset.y,
     asset.width,
@@ -935,6 +1023,10 @@ function drawFurniture(target, asset) {
     asset.width,
     asset.height,
   );
+  if (aquarium) {
+    drawTankFish(drawingContext, 16, 22, 1, "#ffa32e");
+    drawTankFish(drawingContext, 44, 27, -1, "#ff7378");
+  }
 }
 
 function makeFurnitureCanvas(asset, className = "furniture-canvas") {
@@ -946,10 +1038,10 @@ function makeFurnitureCanvas(asset, className = "furniture-canvas") {
   itemCanvas.style.height = `${asset.height}px`;
   itemCanvas.style.transform = `scale(${SHEET_SCALE})`;
   itemCanvas.style.transformOrigin = "top left";
-  drawFurniture(itemCanvas, asset);
-  if (!furnitureSheet.complete) {
-    furnitureSheet.addEventListener("load", () => drawFurniture(itemCanvas, asset), { once: true });
-  }
+  const sheet = decorationSheet(asset.sheet);
+  const draw = () => drawFurniture(itemCanvas, asset, sheet);
+  if (sheet.complete) draw();
+  else sheet.addEventListener("load", draw, { once: true });
   return itemCanvas;
 }
 
@@ -960,6 +1052,10 @@ function furnitureAssetForItem(item) {
 
 function renderPlacedFurniture(scene) {
   const layer = scene === "house" ? houseFurnitureLayer : outdoorFurnitureLayer;
+  if (scene === "outdoor") {
+    outdoorForeground.replaceChildren();
+    depthItems.length = 0;
+  }
   const fragment = document.createDocumentFragment();
   layer.replaceChildren();
   sceneMap(scene).furniture.forEach((item) => {
@@ -968,10 +1064,33 @@ function renderPlacedFurniture(scene) {
     const itemCanvas = makeFurnitureCanvas(asset);
     itemCanvas.style.left = `${item.x}px`;
     itemCanvas.style.top = `${item.y}px`;
+    if (scene === "outdoor" && sceneMap(scene).depthSorting === true) {
+      // A linha de pesca se estende além dos pés do personagem.
+      const bodyHeight = asset.sheet === "fishermen" ? Math.min(32, asset.height) : asset.height;
+      const bottom = item.y + bodyHeight * SHEET_SCALE;
+      itemCanvas.style.zIndex = String(Math.round(bottom));
+      depthItems.push({
+        element: itemCanvas, left: item.x, top: item.y,
+        right: item.x + asset.width * SHEET_SCALE, bottom,
+      });
+    }
     fragment.append(itemCanvas);
   });
   layer.append(fragment);
   renderPlacedFurnitureList(scene);
+}
+
+// A base do objeto define a ordem. Atenue só o objeto que encobre o jogador.
+function updateFurnitureDepth(size) {
+  const feet = player.y + size.height;
+  for (const item of depthItems) {
+    const behind = feet < item.bottom - 2 * SHEET_SCALE;
+    const layer = behind ? outdoorForeground : outdoorFurnitureLayer;
+    if (item.element.parentNode !== layer) layer.append(item.element);
+    const covered = behind && feet > item.top && player.x < item.right &&
+      player.x + size.width > item.left;
+    item.element.classList.toggle("covers-player", covered);
+  }
 }
 
 function removePlacedFurniture(scene, id) {
@@ -1022,7 +1141,7 @@ function renderPlacedFurnitureList(scene = currentScene) {
 }
 
 const ANIMAL_DIRECTIONS = ["down", "left", "up", "right"];
-const ANIMAL_VECTORS = {
+const DIRECTION_VECTORS = {
   down: { x: 0, y: 1 },
   left: { x: -1, y: 0 },
   up: { x: 0, y: -1 },
@@ -1168,6 +1287,8 @@ function buildTileGrid() {
   outdoorAnimalsLayer.style.height = `${rows * TILE_SIZE}px`;
   outdoorFurnitureLayer.style.width = `${columns * TILE_SIZE}px`;
   outdoorFurnitureLayer.style.height = `${rows * TILE_SIZE}px`;
+  outdoorForeground.style.width = outdoorFurnitureLayer.style.width;
+  outdoorForeground.style.height = outdoorFurnitureLayer.style.height;
 
   for (let y = 0; y < rows; y += 1) {
     for (let x = 0; x < columns; x += 1) {
@@ -1254,6 +1375,8 @@ function renderPosition() {
   outdoorBuildingsLayer.style.transform = worldTransform;
   outdoorAnimalsLayer.style.transform = worldTransform;
   outdoorFurnitureLayer.style.transform = worldTransform;
+  outdoorForeground.style.transform = worldTransform;
+  updateFurnitureDepth(size);
   tileGrid.style.transform = worldTransform;
   canvas.style.transform = `translate3d(${player.x - camera.x}px, ${player.y - camera.y}px, 0)`;
   game.style.backgroundPosition = `${-camera.x}px ${-camera.y}px`;
@@ -1406,12 +1529,15 @@ function spawnPlayerOutsideDoor() {
 }
 
 function showScene(scene, { pushRoute = true } = {}) {
+  if (interactionDialog.open) interactionDialog.close();
   cancelBuildingPlacement();
   cancelAnimalPlacement();
   cancelFurniturePlacement();
   cancelTileBrush();
   cancelMatchingTileReplacement();
   selectedMapTile = null;
+  loadTileMessage();
+  updateBlockButton();
   mapEditor.classList.remove("is-open");
   currentScene = scene;
   document.body.classList.toggle("house-route", scene === "house");
@@ -1458,6 +1584,7 @@ function selectMapTile(scene, x, y) {
   if (!editorEnabled() || buildingPlacement || animalPlacement || furniturePlacement) return;
   cancelMatchingTileReplacement();
   selectedMapTile = { scene, x, y };
+  loadTileMessage();
   selectedTileLabel.textContent = `${scene} · ${x},${y}`;
   mapEditor.classList.add("is-open");
   refreshGridState("outdoor");
@@ -1650,6 +1777,132 @@ function paintWithTileBrush(position = tileBrush?.position) {
   persistMap();
 }
 
+const sheetDialog = document.querySelector("#sheet-dialog");
+const sheetViewport = document.querySelector("#sheet-viewport");
+const sheetStage = document.querySelector("#sheet-stage");
+const sheetSample = document.querySelector("#sheet-sample");
+const sheetGrid = document.querySelector("#sheet-grid");
+const sheetMinus = document.querySelector("#sheet-minus");
+const sheetPlus = document.querySelector("#sheet-plus");
+let sheetZoom = 3;
+let sheetPointer = null;
+
+// Converte o ponto visível para a grade original, inclusive nos recortes das bordas.
+function sheetPoint(event, sheet, width, height) {
+  const rect = sheet.getBoundingClientRect();
+  const snap = (distance, size, pixels) => {
+    const value = Math.max(0, Math.min(pixels - 1, distance * pixels / size));
+    return Math.floor(value / 16) * 16;
+  };
+  return {
+    x: snap(event.clientX - rect.left, rect.width, width),
+    y: snap(event.clientY - rect.top, rect.height, height),
+  };
+}
+
+function zoomSheet(zoom) {
+  const sheet = sheetStage.firstElementChild;
+  const scale = sheet.matches(".tileset-sheet") ? PICKER_SCALE : 1;
+  const centerX = (sheetViewport.scrollLeft + Math.min(sheetStage.clientWidth, sheetViewport.clientWidth) / 2) / sheetZoom;
+  const centerY = (sheetViewport.scrollTop + Math.min(sheetStage.clientHeight, sheetViewport.clientHeight) / 2) / sheetZoom;
+  sheetZoom = zoom;
+  sheetStage.style.width = `${sheet.offsetWidth * zoom / scale}px`;
+  sheetStage.style.height = `${sheet.offsetHeight * zoom / scale}px`;
+  sheetStage.style.setProperty("--cell", `${16 * zoom}px`);
+  sheet.style.transform = `scale(${zoom / scale})`;
+  sheetViewport.scrollLeft = centerX * zoom - sheetViewport.clientWidth / 2;
+  sheetViewport.scrollTop = centerY * zoom - sheetViewport.clientHeight / 2;
+  document.querySelector("#sheet-scale").value = `${zoom}×`;
+  sheetMinus.disabled = zoom === 1;
+  sheetPlus.disabled = zoom === 5;
+  updateSheetSample();
+}
+
+function addSheetExpander(sheet, help) {
+  const picker = sheet.parentElement;
+  const image = sheet.querySelector("img");
+  const title = image.getAttribute("src").split("/").pop();
+  const scale = sheet.matches(".tileset-sheet") ? PICKER_SCALE : 1;
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "expand-sheet";
+  button.textContent = "⛶  Ampliar folha";
+  button.setAttribute("aria-haspopup", "dialog");
+  button.setAttribute("aria-label", `Ampliar folha ${title}`);
+  picker.before(button);
+
+  button.addEventListener("click", () => {
+    const { scrollLeft, scrollTop } = picker;
+    const actions = sheet === buildingSourceSheet ? useBuildingSelection.parentElement : null;
+    keys.clear();
+    setRunning(false);
+    document.querySelector("#sheet-title").textContent = title;
+    document.querySelector("#sheet-help").textContent = help;
+    sheetPointer = null;
+    sheetSample.style.backgroundImage = `url("${image.src}")`;
+    sheetSample.style.backgroundSize = `${sheet.offsetWidth * 4 / scale}px ${sheet.offsetHeight * 4 / scale}px`;
+    sheetStage.classList.toggle("with-grid", sheetGrid.getAttribute("aria-pressed") === "true");
+    // A própria folha mantém os eventos, a seleção e os controles do editor.
+    const placeholder = document.createElement("div");
+    placeholder.style.width = `${sheet.offsetWidth}px`;
+    placeholder.style.height = `${sheet.offsetHeight}px`;
+    sheet.replaceWith(placeholder);
+    sheetStage.append(sheet);
+    if (actions) document.querySelector("#sheet-actions").append(actions);
+    sheetDialog.showModal();
+    zoomSheet(sheetZoom);
+    sheetViewport.scrollLeft = scrollLeft * sheetZoom / scale;
+    sheetViewport.scrollTop = scrollTop * sheetZoom / scale;
+    sheetDialog.addEventListener("close", () => {
+      sheetPointer = null;
+      sheet.style.removeProperty("transform");
+      placeholder.replaceWith(sheet);
+      if (actions) picker.after(actions);
+      picker.scrollLeft = scrollLeft;
+      picker.scrollTop = scrollTop;
+      finishBuildingCellGesture();
+      furnitureCropSelection = null;
+      furnitureSourceSelection.style.display = "none";
+    }, { once: true });
+  });
+}
+
+sheetMinus.addEventListener("click", () => zoomSheet(sheetZoom - 1));
+sheetPlus.addEventListener("click", () => zoomSheet(sheetZoom + 1));
+sheetGrid.addEventListener("click", () => {
+  sheetGrid.setAttribute("aria-pressed", String(sheetStage.classList.toggle("with-grid")));
+});
+document.querySelector("#sheet-close").addEventListener("click", () => sheetDialog.close());
+sheetDialog.addEventListener("click", (event) => {
+  if (event.target === sheetDialog) sheetDialog.close();
+});
+function updateSheetSample() {
+  if (!sheetPointer) {
+    sheetStage.style.removeProperty("--hover-x");
+    sheetSample.style.backgroundPosition = "64px 64px";
+    return;
+  }
+  const image = sheetStage.querySelector("img");
+  if (!image?.naturalWidth) return;
+  const { x, y } = sheetPoint(sheetPointer, sheetStage, image.naturalWidth, image.naturalHeight);
+  sheetSample.style.backgroundPosition = `${-x * 4}px ${-y * 4}px`;
+  sheetStage.style.setProperty("--hover-x", `${x * sheetZoom}px`);
+  sheetStage.style.setProperty("--hover-y", `${y * sheetZoom}px`);
+}
+
+sheetStage.addEventListener("pointermove", (event) => {
+  sheetPointer = { clientX: event.clientX, clientY: event.clientY };
+  updateSheetSample();
+});
+sheetStage.addEventListener("pointerleave", () => {
+  sheetPointer = null;
+  updateSheetSample();
+});
+sheetViewport.addEventListener("scroll", updateSheetSample);
+
+addSheetExpander(buildingSourceSheet, "Clique ou arraste para marcar e desmarcar quadrados.");
+addSheetExpander(furnitureSourceSheet, "Arraste sobre o móvel e solte para recortar.");
+
 function buildTilesetPicker(details) {
   if (details.dataset.ready === "true") return;
   const sheetId = details.dataset.sheet;
@@ -1667,17 +1920,16 @@ function buildTilesetPicker(details) {
   image.height = sheet.height * PICKER_SCALE;
   wrapper.append(image, selection);
   picker.append(wrapper);
+  addSheetExpander(wrapper, "Clique em um tile para selecioná-lo e voltar ao mapa.");
 
   wrapper.addEventListener("click", (event) => {
     if (!selectedMapTile) return;
-    const rect = wrapper.getBoundingClientRect();
-    const sourceX = Math.floor((event.clientX - rect.left) / (16 * PICKER_SCALE)) * 16;
-    const sourceY = Math.floor((event.clientY - rect.top) / (16 * PICKER_SCALE)) * 16;
-    if (sourceX >= sheet.width || sourceY >= sheet.height) return;
+    const { x: sourceX, y: sourceY } = sheetPoint(event, wrapper, sheet.width, sheet.height);
     selection.style.display = "block";
     selection.style.left = `${sourceX * PICKER_SCALE}px`;
     selection.style.top = `${sourceY * PICKER_SCALE}px`;
     chooseTileDefinition({ sheet: sheetId, x: sourceX, y: sourceY });
+    if (sheetDialog.open) sheetDialog.close();
   });
 
   details.dataset.ready = "true";
@@ -1730,13 +1982,7 @@ function renderBuildingLibrary() {
 }
 
 function buildingSourcePoint(event) {
-  const rect = buildingSourceSheet.getBoundingClientRect();
-  const x = Math.max(0, Math.min(918, event.clientX - rect.left));
-  const y = Math.max(0, Math.min(411, event.clientY - rect.top));
-  return {
-    x: Math.floor(x / 16) * 16,
-    y: Math.floor(y / 16) * 16,
-  };
+  return sheetPoint(event, buildingSourceSheet, 919, 412);
 }
 
 function renderBuildingSourceCells() {
@@ -1800,6 +2046,7 @@ function useSelectedBuildingCells() {
     userCrop: true,
   });
   clearBuildingSourceCells();
+  if (sheetDialog.open) sheetDialog.close();
 }
 
 function updateBuildingPreview(event) {
@@ -1857,7 +2104,7 @@ function confirmBuildingPlacement() {
 function cancelFurniturePlacement() {
   furniturePlacement?.preview.remove();
   furniturePlacement = null;
-  furnitureLibrary.querySelectorAll(".furniture-option").forEach((button) => {
+  document.querySelectorAll(".furniture-option.is-active").forEach((button) => {
     button.classList.remove("is-active");
   });
 }
@@ -1875,7 +2122,13 @@ function beginFurniturePlacement(asset, button) {
 }
 
 function renderFurnitureLibrary() {
-  const fragment = document.createDocumentFragment();
+  const groups = new Map([
+    ["fishermen", document.querySelector("#fishermen-library")],
+    ["environment-forage", document.querySelector("#forage-library")],
+    ["misc-objects", document.querySelector("#objects-library")],
+    ["artifacts", document.querySelector("#objects-library")],
+  ]);
+  for (const group of new Set([furnitureLibrary, ...groups.values()])) group.replaceChildren();
   FURNITURE_ASSETS.forEach((asset) => {
     const button = document.createElement("button");
     const preview = makeFurnitureCanvas(asset);
@@ -1890,19 +2143,12 @@ function renderFurnitureLibrary() {
     label.textContent = asset.label;
     button.append(preview, label);
     button.addEventListener("click", () => beginFurniturePlacement(asset, button));
-    fragment.append(button);
+    (groups.get(asset.sheet) ?? furnitureLibrary).append(button);
   });
-  furnitureLibrary.replaceChildren(fragment);
 }
 
 function furnitureSourcePoint(event) {
-  const rect = furnitureSourceSheet.getBoundingClientRect();
-  const x = Math.max(0, Math.min(979, event.clientX - rect.left));
-  const y = Math.max(0, Math.min(1487, event.clientY - rect.top));
-  return {
-    x: Math.floor(x / 16) * 16,
-    y: Math.floor(y / 16) * 16,
-  };
+  return sheetPoint(event, furnitureSourceSheet, 980, 1488);
 }
 
 function updateFurnitureSourceSelection(event) {
@@ -1942,6 +2188,7 @@ function finishFurnitureSourceSelection(event) {
     custom: true,
   };
   beginFurniturePlacement(asset);
+  if (sheetDialog.open) sheetDialog.close();
 }
 
 function updateFurniturePreview(event) {
@@ -2119,7 +2366,7 @@ function updateAnimals(deltaTime) {
       runtime.decisionTime = 0.8 + Math.random() * 2.4;
     }
 
-    const vector = ANIMAL_VECTORS[runtime.direction];
+    const vector = DIRECTION_VECTORS[runtime.direction];
     const speed = TILE_SIZE * 0.62;
     const nextX = animal.x + vector.x * speed * deltaTime;
     const nextY = animal.y + vector.y * speed * deltaTime;
@@ -2209,7 +2456,10 @@ let previousTime = performance.now();
 function gameLoop(time) {
   const deltaTime = Math.min((time - previousTime) / 1000, 0.05);
   previousTime = time;
-  update(deltaTime);
+  if (!interactionDialog.open) {
+    update(deltaTime);
+    updateMessageHint();
+  }
   requestAnimationFrame(gameLoop);
 }
 
@@ -2220,7 +2470,179 @@ function setRunning(active) {
   button.setAttribute("aria-pressed", String(active));
 }
 
+// Os cartões de encomenda são independentes, um de cada lado do mural.
+const MESSAGE_PANELS = {
+  letter: ["Carta", 0, 0],
+  lined: ["Papel pautado", 0, 180],
+  night: ["Céu estrelado", 0, 360, true],
+  dusk: ["Noite", 0, 540, true],
+  joja: ["Joja", 0, 720],
+  notice: ["Aviso", 0, 0, false, true],
+  note: ["Bilhete", 169, 0, false, true],
+  flowers: ["Moldura florida", 0, 198, false, true],
+  spring: ["Flores de primavera", 169, 198, false, true],
+  crystal: ["Cristal", 0, 396, true, true],
+  violet: ["Moldura violeta", 169, 396, true, true],
+};
+
+const interactionEditor = document.querySelector("#interaction-editor");
+const interactionText = document.querySelector("#interaction-text");
+const panelPicker = document.querySelector("#interaction-panels");
+const previewMessage = document.querySelector("#interaction-preview");
+const removeMessage = document.querySelector("#interaction-remove");
+const interactionStatus = document.querySelector("#interaction-status");
+const interactionDialog = document.querySelector("#interaction-dialog");
+const messageContent = document.querySelector("#interaction-message");
+const interactionHint = document.querySelector("#interaction-hint");
+const panelImages = [new Image(), new Image()];
+panelImages[0].src = "assets/ui/mail.png";
+panelImages[1].src = "assets/ui/special-orders.png";
+let chosenPanel = "letter";
+
+function paintPanel(target, panel) {
+  const [, x, y, dark, board] = MESSAGE_PANELS[panel];
+  const image = panelImages[board ? 1 : 0];
+  target.width = board ? 169 : 320;
+  target.height = board ? 198 : 180;
+  const ctx = target.getContext("2d");
+  // A última moldura da folha tem um centro transparente.
+  if (board && dark) {
+    ctx.fillStyle = "#171232";
+    ctx.fillRect(4, 4, 161, 190);
+  }
+  if (image.naturalWidth) {
+    ctx.drawImage(image, x, y, target.width, target.height, 0, 0, target.width, target.height);
+  }
+}
+
+function openMessage({ text, panel }) {
+  if (!text.trim() || interactionDialog.open) return;
+  resetControls();
+  const [, , , dark, board] = MESSAGE_PANELS[panel];
+  interactionDialog.classList.toggle("dark", Boolean(dark));
+  interactionDialog.classList.toggle("board", Boolean(board));
+  interactionDialog.dataset.panel = panel;
+  paintPanel(document.querySelector("#interaction-paper"), panel);
+  messageContent.textContent = text;
+  interactionDialog.showModal();
+  messageContent.scrollTop = 0;
+}
+
+function updateMessageEditor(saved = true) {
+  const active = Boolean(interactionText.value.trim());
+  previewMessage.disabled = removeMessage.disabled = !active;
+  document.querySelector("#interaction-badge").textContent = active ? "Ativa" : "";
+  for (const button of panelPicker.children) {
+    button.setAttribute("aria-pressed", String(button.dataset.panel === chosenPanel));
+  }
+  interactionStatus.textContent = !saved ? "Não foi possível salvar no navegador. Exporte o mapa para guardar as alterações."
+    : !selectedMapTile ? "Selecione um tile no mapa."
+    : active ? "Salvo. Aproxime-se e use E, Enter ou o botão da mão."
+    : "Digite para ativar. O mapa salva automaticamente.";
+}
+
+function loadTileMessage() {
+  const tile = selectedMapTile;
+  const message = tile && sceneMap(tile.scene).interactions?.[tile.x + "," + tile.y];
+  interactionEditor.querySelector("fieldset").disabled = !tile;
+  interactionText.value = message?.text ?? "";
+  chosenPanel = message?.panel ?? "letter";
+  if (!tile || message) interactionEditor.open = Boolean(message);
+  updateMessageEditor();
+}
+
+function saveTileMessage() {
+  if (!selectedMapTile) return;
+  const { scene, x, y } = selectedMapTile;
+  const key = x + "," + y;
+  const map = sceneMap(scene);
+  const text = interactionText.value;
+  if (text.trim()) {
+    map.interactions ??= {};
+    map.interactions[key] = { text, panel: chosenPanel };
+  } else if (map.interactions) {
+    delete map.interactions[key];
+  }
+  updateMessageEditor(persistMap());
+  const grid = scene === "house" ? houseTileGrid : tileGrid;
+  grid.querySelector(`[data-x="${x}"][data-y="${y}"]`)?.classList.toggle("has-message", Boolean(text.trim()));
+}
+
+for (const [id, [label]] of Object.entries(MESSAGE_PANELS)) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.title = label;
+  button.setAttribute("aria-label", label);
+  button.dataset.panel = id;
+  const sample = document.createElement("canvas");
+  sample.setAttribute("aria-hidden", "true");
+  button.append(sample);
+  panelPicker.append(button);
+  button.addEventListener("click", () => {
+    chosenPanel = id;
+    saveTileMessage();
+  });
+}
+function refreshPanels() {
+  for (const button of panelPicker.children) paintPanel(button.firstChild, button.dataset.panel);
+  if (interactionDialog.open) paintPanel(document.querySelector("#interaction-paper"), interactionDialog.dataset.panel);
+}
+panelImages.forEach(image => image.addEventListener("load", refreshPanels));
+refreshPanels();
+
+interactionEditor.addEventListener("toggle", () => {
+  if (interactionEditor.open) {
+    cancelTileBrush();
+    cancelMatchingTileReplacement();
+  }
+});
+interactionText.addEventListener("focus", resetControls);
+interactionText.addEventListener("input", saveTileMessage);
+previewMessage.addEventListener("click", () => openMessage({ text: interactionText.value, panel: chosenPanel }));
+removeMessage.addEventListener("click", () => {
+  interactionText.value = "";
+  saveTileMessage();
+});
+document.querySelector("#interaction-close").addEventListener("click", () => interactionDialog.close());
+interactionDialog.addEventListener("pointerdown", (event) => {
+  if (event.target === interactionDialog) interactionDialog.close();
+});
+interactionHint.addEventListener("click", attemptInteraction);
+
+// A coordenada da casa é local. No exterior a posição já está em pixels do mundo.
+function nearbyMessage() {
+  const messages = sceneMap().interactions;
+  if (!messages) return null;
+  const room = currentScene === "house" ? houseRoom.getBoundingClientRect() : null;
+  const feet = playerHitbox(player.x, player.y);
+  const x = Math.floor(((feet.left + feet.right) / 2 - (room?.left ?? 0)) / TILE_SIZE);
+  const y = Math.floor(((feet.top + feet.bottom) / 2 - (room?.top ?? 0)) / TILE_SIZE);
+  const { x: dx, y: dy } = DIRECTION_VECTORS[player.direction];
+  // Dê preferência ao que está à frente, depois ao próprio tile e aos vizinhos.
+  const at = (a, b) => messages[a + "," + b];
+  return at(x + dx, y + dy) ?? at(x, y) ??
+    at(x - dy, y + dx) ?? at(x + dy, y - dx) ?? at(x - dx, y - dy);
+}
+
+function updateMessageHint() {
+  const available = Boolean(nearbyMessage());
+  interactButton.classList.toggle("can-read", available);
+  interactionHint.hidden = MOBILE_GAME || !available || mapEditor.classList.contains("is-open");
+  if (interactionHint.hidden) return;
+  const outside = currentScene === "outdoor";
+  const x = player.x + TILE_SIZE / 2 - (outside ? camera.x : 0);
+  const y = player.y - (outside ? camera.y : 0);
+  interactionHint.style.left = Math.min(game.clientWidth - 18, Math.max(18, x)) + "px";
+  interactionHint.style.top = (y < 35 ? y + TILE_SIZE * 2 + 30 : y - 6) + "px";
+}
+
 function attemptInteraction() {
+  if (interactionDialog.open) return;
+  const message = nearbyMessage();
+  if (message) {
+    openMessage(message);
+    return;
+  }
   const hitbox = playerHitbox(player.x, player.y);
   const centerX = (hitbox.left + hitbox.right) / 2;
   const centerY = (hitbox.top + hitbox.bottom) / 2;
@@ -2252,6 +2674,25 @@ function attemptInteraction() {
 }
 
 window.addEventListener("keydown", (event) => {
+  if ((event.ctrlKey || event.metaKey) && zoomShortcutKeys.has(event.key)) {
+    event.preventDefault();
+    return;
+  }
+  if (interactionDialog.open) {
+    if (["KeyE", "Enter", "NumpadEnter"].includes(event.code)) {
+      event.preventDefault();
+      if (!event.repeat) interactionDialog.close();
+    }
+    return;
+  }
+  if (event.target === interactionText) {
+    if (event.key === "Escape") interactionText.blur();
+    return;
+  }
+  if (event.target.closest?.(".map-editor") && event.key === "Enter") return;
+  if (sheetDialog.open) {
+    return;
+  }
   if (event.key === "Escape" && (buildingPlacement || animalPlacement || furniturePlacement || tileBrush || matchingTileReplacement)) {
     event.preventDefault();
     cancelBuildingPlacement();
@@ -2259,11 +2700,6 @@ window.addEventListener("keydown", (event) => {
     cancelFurniturePlacement();
     cancelTileBrush();
     cancelMatchingTileReplacement();
-    return;
-  }
-
-  if ((event.ctrlKey || event.metaKey) && zoomShortcutKeys.has(event.key)) {
-    event.preventDefault();
     return;
   }
 
@@ -2287,18 +2723,19 @@ window.addEventListener("keyup", (event) => {
   }
 });
 
-window.addEventListener("blur", () => {
+function resetControls() {
   keys.clear();
   setRunning(false);
   document.querySelectorAll(".direction-button, .action-button").forEach((button) => {
     button.classList.remove("is-pressed");
   });
-});
+}
+window.addEventListener("blur", resetControls);
 
 window.addEventListener(
   "wheel",
   (event) => {
-    if (!event.target.closest(".map-editor")) event.preventDefault();
+    if (event.ctrlKey || event.metaKey || !event.target.closest(".map-editor, #sheet-viewport, #interaction-message")) event.preventDefault();
   },
   { passive: false },
 );
@@ -2306,6 +2743,7 @@ window.addEventListener(
 document.addEventListener(
   "touchmove",
   (event) => {
+    if (event.touches.length === 1 && event.target.closest("#interaction-message")) return;
     event.preventDefault();
   },
   { passive: false },
@@ -2319,6 +2757,7 @@ let lastTouchEnd = 0;
 document.addEventListener(
   "touchend",
   (event) => {
+    if (event.target.closest("#interaction-dialog")) return;
     const now = Date.now();
     if (now - lastTouchEnd <= 300) {
       event.preventDefault();
@@ -2599,7 +3038,7 @@ game.addEventListener(
   "pointerdown",
   (event) => {
     if (!editorEnabled()) return;
-    if (event.target.closest(".outfit-picker")) return;
+    if (event.target.closest(".outfit-picker, #interaction-hint")) return;
     if (buildingPlacement) {
       updateBuildingPreview(event);
       if (!confirmBuildingPlacement()) return;

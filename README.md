@@ -16,6 +16,16 @@ No computador, clique em qualquer tile e abra **Mapas → Criar cópia da Vila d
 
 O modelo usa a grade de 65 × 30. As três casas usam recortes de `cabins` e, assim como o poço, têm colisões vinculadas à construção. Remover uma construção libera sua área. A cópia compacta em `maps/vila-das-cerejeiras.js` permite usar o modelo ao abrir o HTML localmente.
 
+## Mensagens nos tiles
+
+No editor, selecione o tile do objeto e abra **Tiles → Interação do tile**. Escreva a mensagem, escolha um dos 11 painéis e use **Prévia** para ver o resultado. A edição é salva automaticamente no navegador e acompanha a exportação em JSON. **Remover** apaga apenas a mensagem.
+
+A interação pertence à coordenada da cena. Ela continua no mesmo lugar quando o piso muda ou o objeto é removido. Com a grade visível, os tiles com mensagem exibem reticências.
+
+No jogo, aproxime-se e pressione **E**, **Enter** ou o botão da mão no celular. O tile à frente tem prioridade, seguido pelo tile dos pés e pelos demais vizinhos diretos. A mensagem pode ser lida mesmo em um objeto bloqueado. Feche com **Esc**, **E**, **Enter** ou **×**.
+
+As novas cópias da Vila das Cerejeiras incluem exemplos nas três placas e nos três pescadores. A aba **Furniture** reúne os recortes usados na vila em **Pescadores**, **Forage** e **Objetos e artefatos**.
+
 ## Controles
 
 - WASD
@@ -98,6 +108,8 @@ A aba **Mapas** mantém a cena existente como **Cena inicial**, permite criar no
 Na aba **Tiles**, as ferramentas **Vazio** e **Restaurar** também funcionam como pincel. Vazio recorta o piso e transforma a área em limite sólido; Restaurar remove a edição daquele ponto e revela novamente o piso-base.
 
 O editor de tiles possui os modos **Pincel**, para aplicar enquanto o cursor é arrastado, e **1 quadrado**, para alterar apenas um tile por clique.
+
+Use **Ampliar folha** em **Tiles**, **Construções** ou **Furniture** para abrir o seletor em uma janela maior. Ajuste o zoom de 1× a 5× com **−** e **+** e use **Grade** para alternar as divisões. Clique em um tile, arraste para recortar um móvel ou marque quadrados e confirme com **Usar seleção** em Construções. **Esc** fecha a janela sem aplicar um novo recorte.
 
 O botão **Substituir todos os tiles iguais** usa o tile selecionado no mapa como origem. Depois de ativá-lo, escolha qualquer tile das folhas, **Vazio** ou **Restaurar** para trocar todas as ocorrências iguais da cena atual em uma única ação.
 
