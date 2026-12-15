@@ -516,6 +516,7 @@ function validMapScene(scene, columns, rows, tileSize) {
       Number.isInteger(layer.y) && layer.y >= 0 && layer.y < height;
   };
   if (!scene?.tiles || typeof scene.tiles !== "object" || Array.isArray(scene.tiles) ||
+      (scene.defaultTile != null && !validLayer(scene.defaultTile)) ||
       !Array.isArray(scene.blocked) || !scene.blocked.every(validKey)) return false;
   for (const [key, tile] of Object.entries(scene.tiles)) {
     if (!validKey(key) || !tile || (tile.background != null && !validLayer(tile.background))) return false;
@@ -679,21 +680,20 @@ function isMapTileBlocked(scene, x, y) {
   });
 }
 
-function applyTileStyle(element, tile) {
+function applyTileStyle(element, tile, defaultTile = null) {
   element.classList.toggle("is-empty", Boolean(tile?.empty));
-  if (!tile) {
-    element.removeAttribute("style");
-    return;
-  }
-
-  if (tile.empty) {
+  if (tile?.empty) {
     element.removeAttribute("style");
     return;
   }
 
   const layers = [];
-  if (tile.sheet && SHEETS[tile.sheet]) layers.push(tile);
-  if (tile.background?.sheet && SHEETS[tile.background.sheet]) layers.push(tile.background);
+  if (tile?.sheet && SHEETS[tile.sheet]) layers.push(tile);
+  if (tile?.background?.sheet && SHEETS[tile.background.sheet]) layers.push(tile.background);
+  // A grama original já é repetida pelo CSS. Outros pisos pertencem ao próprio mapa.
+  if (defaultTile && SHEETS[defaultTile.sheet] && !tileDefinitionsMatch(defaultTile, DEFAULT_MAP.maps.outdoor.defaultTile)) {
+    layers.push(defaultTile);
+  }
   if (!layers.length) {
     element.removeAttribute("style");
     return;
@@ -728,6 +728,7 @@ function outdoorWorldSize() {
 
 function renderMapLayer(scene) {
   const layer = scene === "house" ? houseMapLayer : outdoorMapLayer;
+  const map = sceneMap(scene);
   const { columns, rows } = mapDimensions(scene);
   const fragment = document.createDocumentFragment();
   layer.replaceChildren();
@@ -742,7 +743,7 @@ function renderMapLayer(scene) {
       cell.className = "map-tile-cell";
       cell.dataset.x = String(x);
       cell.dataset.y = String(y);
-      applyTileStyle(cell, sceneMap(scene).tiles[`${x},${y}`]);
+      applyTileStyle(cell, map.tiles[`${x},${y}`], map.defaultTile);
       fragment.append(cell);
     }
   }
@@ -1644,7 +1645,7 @@ function paintWithTileBrush(position = tileBrush?.position) {
   }
   const layer = tileBrush.scene === "house" ? houseMapLayer : outdoorMapLayer;
   const cell = layer.querySelector(`[data-x="${position.x}"][data-y="${position.y}"]`);
-  if (cell && !tileBrush.tile.collision) applyTileStyle(cell, map.tiles[key] ?? null);
+  if (cell && !tileBrush.tile.collision) applyTileStyle(cell, map.tiles[key], map.defaultTile);
   refreshGridState(tileBrush.scene);
   persistMap();
 }
