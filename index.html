@@ -7,7 +7,7 @@
       content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover"
     />
     <title>Fazendeiro 2D — Protótipo</title>
-    <link rel="stylesheet" href="style.css?v=47" />
+    <link rel="stylesheet" href="style.css?v=49" />
   </head>
   <body>
     <main id="game" aria-label="Área do jogo">
@@ -30,7 +30,8 @@
       </section>
       <div id="tile-grid" aria-hidden="true"></div>
       <canvas id="player" width="16" height="32" aria-label="Personagem controlável"></canvas>
-      <button id="interaction-hint" type="button" aria-label="Ler mensagem" hidden>E</button>
+      <button id="interaction-hint" type="button" aria-label="Ler mensagem" hidden></button>
+      <span id="player-emote" role="img" hidden></span>
       <div id="outdoor-foreground" class="furniture-layer" aria-hidden="true"></div>
 
       <section class="outfit-picker" aria-label="Escolha de roupa">
@@ -241,6 +242,12 @@
       </section>
     </aside>
 
+    <div id="emote-overlay" hidden>
+      <div id="emote-wheel" role="group" aria-label="Roda de emotes">
+        <span id="emote-label">Emotes</span>
+      </div>
+    </div>
+
     <dialog id="interaction-dialog" aria-label="Mensagem" aria-describedby="interaction-message">
       <canvas id="interaction-paper" aria-hidden="true"></canvas>
       <div id="interaction-message" tabindex="0"></div>
@@ -286,6 +293,6 @@
     </nav>
 
     <script src="maps/vila-das-cerejeiras.js?v=47"></script>
-    <script src="game.js?v=47"></script>
+    <script src="game.js?v=49"></script>
   </body>
 </html>

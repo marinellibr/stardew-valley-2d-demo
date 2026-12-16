@@ -30,6 +30,7 @@ As novas cópias da Vila das Cerejeiras incluem exemplos nas três placas e nos 
 
 - WASD
 - Setas do teclado
+- Segure **T** e clique em uma reação na roda de emotes. O emote acompanha o personagem por 3 segundos. Solte **T** sem escolher ou pressione **Esc** para cancelar.
 
 O movimento usa o primeiro grid 4×4 da folha `assets/alex-sprites.png` fornecida para esta demonstração.
 

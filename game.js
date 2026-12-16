@@ -1529,6 +1529,7 @@ function spawnPlayerOutsideDoor() {
 }
 
 function showScene(scene, { pushRoute = true } = {}) {
+  closeEmoteWheel();
   if (interactionDialog.open) interactionDialog.close();
   cancelBuildingPlacement();
   cancelAnimalPlacement();
@@ -2494,6 +2495,11 @@ const interactionStatus = document.querySelector("#interaction-status");
 const interactionDialog = document.querySelector("#interaction-dialog");
 const messageContent = document.querySelector("#interaction-message");
 const interactionHint = document.querySelector("#interaction-hint");
+const playerEmote = document.querySelector("#player-emote");
+const emoteOverlay = document.querySelector("#emote-overlay");
+const emoteWheel = document.querySelector("#emote-wheel");
+const emoteLabel = document.querySelector("#emote-label");
+game.style.setProperty("--emote-size", TILE_SIZE + "px");
 const panelImages = [new Image(), new Image()];
 panelImages[0].src = "assets/ui/mail.png";
 panelImages[1].src = "assets/ui/special-orders.png";
@@ -2522,6 +2528,8 @@ function openMessage({ text, panel }) {
   interactionDialog.classList.toggle("dark", Boolean(dark));
   interactionDialog.classList.toggle("board", Boolean(board));
   interactionDialog.dataset.panel = panel;
+  interactionHint.hidden = true;
+  playerEmote.hidden = true;
   paintPanel(document.querySelector("#interaction-paper"), panel);
   messageContent.textContent = text;
   interactionDialog.showModal();
@@ -2624,16 +2632,66 @@ function nearbyMessage() {
     at(x - dy, y + dx) ?? at(x + dy, y - dx) ?? at(x - dx, y - dy);
 }
 
+// Coordenadas na folha de emotes em células de 16 px.
+const emoteRings = [
+  [[2, 0, "Amor"], [3, 3, "Alegria"], [0, 3, "Curtir"], [0, 1, "Música"],
+   [1, 1, "Sono"], [1, 3, "Descurtir"], [0, 4, "Surpresa"], [0, 0, "Sorriso"]],
+  [[3, 0, "Atenção"], [3, 1, "Dúvida"], [1, 0, "Suor"], [3, 2, "Irritação"],
+   [3, 4, "Tristeza"], [1, 2, "Silêncio"], [0, 2, "Não"], [1, 4, "Olá"],
+   [2, 4, "Risada"], [2, 2, "Sim"], [2, 3, "Bolhas"], [2, 1, "Controle"],
+   [0, 5, "Melodia"], [1, 5, "Bebida"]],
+];
+let emoteUntil = 0;
+
+function setEmoteSprite(element, [column, row, label]) {
+  element.style.setProperty("--emote-x", -column);
+  element.style.setProperty("--emote-y", -row);
+  element.setAttribute("aria-label", label);
+}
+
+function closeEmoteWheel() {
+  emoteOverlay.hidden = true;
+  emoteLabel.textContent = "Emotes";
+}
+
+emoteRings.forEach((ring, index) => {
+  const radius = index === 0 ? 24 : 40;
+  ring.forEach((emote, i) => {
+    const angle = i * 2 * Math.PI / ring.length;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "emote-option";
+    setEmoteSprite(button, emote);
+    button.style.left = (50 + radius * Math.sin(angle)) + "%";
+    button.style.top = (50 - radius * Math.cos(angle)) + "%";
+    button.addEventListener("pointerenter", () => { emoteLabel.textContent = emote[2]; });
+    button.addEventListener("pointerleave", () => { emoteLabel.textContent = "Emotes"; });
+    button.addEventListener("click", () => {
+      setEmoteSprite(playerEmote, emote);
+      emoteUntil = performance.now() + 3000;
+      closeEmoteWheel();
+      updateMessageHint();
+    });
+    emoteWheel.append(button);
+  });
+});
+
 function updateMessageHint() {
   const available = Boolean(nearbyMessage());
+  const showingEmote = performance.now() < emoteUntil;
   interactButton.classList.toggle("can-read", available);
-  interactionHint.hidden = MOBILE_GAME || !available || mapEditor.classList.contains("is-open");
-  if (interactionHint.hidden) return;
+  interactionHint.hidden = !available || showingEmote;
+  playerEmote.hidden = !showingEmote;
+  if (!available && !showingEmote) return;
+  const bubble = showingEmote ? playerEmote : interactionHint;
   const outside = currentScene === "outdoor";
   const x = player.x + TILE_SIZE / 2 - (outside ? camera.x : 0);
   const y = player.y - (outside ? camera.y : 0);
-  interactionHint.style.left = Math.min(game.clientWidth - 18, Math.max(18, x)) + "px";
-  interactionHint.style.top = (y < 35 ? y + TILE_SIZE * 2 + 30 : y - 6) + "px";
+  // Junto ao limite superior, desloque o balão para o lado livre da cabeça.
+  const gap = 2 * SHEET_SCALE;
+  const side = y < TILE_SIZE + gap ? (x < game.clientWidth / 2 ? 1 : -1) : 0;
+  bubble.style.left = Math.round(x + side * TILE_SIZE) + "px";
+  bubble.style.top = Math.round(side ? y + TILE_SIZE : y - gap) + "px";
 }
 
 function attemptInteraction() {
@@ -2693,6 +2751,17 @@ window.addEventListener("keydown", (event) => {
   if (sheetDialog.open) {
     return;
   }
+  if (event.code === "KeyT" && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    event.preventDefault();
+    if (!event.repeat) emoteOverlay.hidden = false;
+    return;
+  }
+  if (!emoteOverlay.hidden && event.key === "Escape") {
+    event.preventDefault();
+    closeEmoteWheel();
+    return;
+  }
+  if (!emoteOverlay.hidden && ["KeyE", "Enter", "NumpadEnter"].includes(event.code)) return;
   if (event.key === "Escape" && (buildingPlacement || animalPlacement || furniturePlacement || tileBrush || matchingTileReplacement)) {
     event.preventDefault();
     cancelBuildingPlacement();
@@ -2717,6 +2786,7 @@ window.addEventListener("keydown", (event) => {
 });
 
 window.addEventListener("keyup", (event) => {
+  if (event.code === "KeyT") closeEmoteWheel();
   keys.delete(event.code);
   if (event.code === "ShiftLeft" || event.code === "ShiftRight") {
     setRunning(false);
@@ -2724,6 +2794,7 @@ window.addEventListener("keyup", (event) => {
 });
 
 function resetControls() {
+  closeEmoteWheel();
   keys.clear();
   setRunning(false);
   document.querySelectorAll(".direction-button, .action-button").forEach((button) => {
