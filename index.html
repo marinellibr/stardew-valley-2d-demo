@@ -7,7 +7,7 @@
       content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover"
     />
     <title>Fazendeiro 2D — Protótipo</title>
-    <link rel="stylesheet" href="style.css?v=49" />
+    <link rel="stylesheet" href="style.css?v=51" />
   </head>
   <body>
     <main id="game" aria-label="Área do jogo">
@@ -34,38 +34,44 @@
       <span id="player-emote" role="img" hidden></span>
       <div id="outdoor-foreground" class="furniture-layer" aria-hidden="true"></div>
 
-      <section class="outfit-picker" aria-label="Escolha de roupa">
-        <span>Personagem</span>
-        <div class="character-options" role="group" aria-label="Escolha de personagem">
-          <button class="character-button is-active" type="button" data-character="alex" aria-label="Jogar com Alex" aria-pressed="true">
-            <img src="assets/characters/portraits/alex.png" alt="" />
-          </button>
-          <button class="character-button" type="button" data-character="demetrius" aria-label="Jogar com Demetrius" aria-pressed="false">
-            <img src="assets/characters/portraits/demetrius.png" alt="" />
-          </button>
-          <button class="character-button" type="button" data-character="robin" aria-label="Jogar com Robin" aria-pressed="false">
-            <img src="assets/characters/portraits/robin.png" alt="" />
-          </button>
-          <button class="character-button" type="button" data-character="maru" aria-label="Jogar com Maru" aria-pressed="false">
-            <img src="assets/characters/portraits/maru.png" alt="" />
-          </button>
-        </div>
-        <span>Roupa</span>
-        <div class="outfit-options">
-          <button
-            class="outfit-button outfit-button--green is-active"
-            type="button"
-            data-outfit="green"
-            aria-label="Usar primeira roupa"
-            aria-pressed="true"
-          ></button>
-          <button
-            class="outfit-button outfit-button--red"
-            type="button"
-            data-outfit="red"
-            aria-label="Usar segunda roupa"
-            aria-pressed="false"
-          ></button>
+      <section class="outfit-picker" aria-label="Personagem e roupa">
+        <button id="outfit-toggle" type="button" aria-expanded="false" aria-controls="outfit-panel" aria-label="Trocar personagem e roupa">
+          <img src="assets/characters/portraits/alex.png" alt="" />
+          <span>Alex</span>
+        </button>
+        <div id="outfit-panel" hidden>
+          <span>Personagem</span>
+          <div class="character-options" role="group" aria-label="Escolha de personagem">
+            <button class="character-button is-active" type="button" data-character="alex" aria-label="Jogar com Alex" aria-pressed="true">
+              <img src="assets/characters/portraits/alex.png" alt="" />
+            </button>
+            <button class="character-button" type="button" data-character="demetrius" aria-label="Jogar com Demetrius" aria-pressed="false">
+              <img src="assets/characters/portraits/demetrius.png" alt="" />
+            </button>
+            <button class="character-button" type="button" data-character="robin" aria-label="Jogar com Robin" aria-pressed="false">
+              <img src="assets/characters/portraits/robin.png" alt="" />
+            </button>
+            <button class="character-button" type="button" data-character="maru" aria-label="Jogar com Maru" aria-pressed="false">
+              <img src="assets/characters/portraits/maru.png" alt="" />
+            </button>
+          </div>
+          <span>Roupa</span>
+          <div class="outfit-options">
+            <button
+              class="outfit-button outfit-button--green is-active"
+              type="button"
+              data-outfit="green"
+              aria-label="Usar primeira roupa"
+              aria-pressed="true"
+            ></button>
+            <button
+              class="outfit-button outfit-button--red"
+              type="button"
+              data-outfit="red"
+              aria-label="Usar segunda roupa"
+              aria-pressed="false"
+            ></button>
+          </div>
         </div>
       </section>
 
@@ -76,6 +82,7 @@
       <button class="dev-layer-toggle is-active" type="button" data-dev-layer="grid" aria-pressed="true">Grade</button>
       <button class="dev-layer-toggle is-active" type="button" data-dev-layer="selection" aria-pressed="true">Seleção</button>
       <button class="dev-layer-toggle is-active" type="button" data-dev-layer="collisions" aria-pressed="true">Colisões</button>
+      <button class="dev-layer-toggle is-active" type="button" data-dev-layer="interactions" aria-pressed="true" title="Mostrar ou ocultar os tiles com mensagem">Interações</button>
     </section>
 
     <aside id="map-editor" class="map-editor" aria-label="Editor do mapa">
@@ -293,6 +300,6 @@
     </nav>
 
     <script src="maps/vila-das-cerejeiras.js?v=47"></script>
-    <script src="game.js?v=49"></script>
+    <script src="game.js?v=50"></script>
   </body>
 </html>

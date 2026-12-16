@@ -2747,7 +2747,7 @@ window.addEventListener("keydown", (event) => {
     if (event.key === "Escape") interactionText.blur();
     return;
   }
-  if (event.target.closest?.(".map-editor") && event.key === "Enter") return;
+  if (event.target.closest?.(".map-editor, .outfit-picker") && event.key === "Enter") return;
   if (sheetDialog.open) {
     return;
   }
@@ -2828,7 +2828,7 @@ let lastTouchEnd = 0;
 document.addEventListener(
   "touchend",
   (event) => {
-    if (event.target.closest("#interaction-dialog")) return;
+    if (event.target.closest("#interaction-dialog, .outfit-picker")) return;
     const now = Date.now();
     if (now - lastTouchEnd <= 300) {
       event.preventDefault();
@@ -2837,6 +2837,39 @@ document.addEventListener(
   },
   { passive: false },
 );
+
+const outfitPicker = document.querySelector(".outfit-picker");
+const outfitToggle = document.querySelector("#outfit-toggle");
+const outfitPanel = document.querySelector("#outfit-panel");
+
+function setOutfitOpen(open) {
+  outfitPanel.hidden = !open;
+  outfitToggle.setAttribute("aria-expanded", String(open));
+}
+
+outfitPicker.addEventListener("pointerenter", (event) => {
+  if (event.pointerType === "mouse") setOutfitOpen(true);
+});
+outfitPicker.addEventListener("pointerleave", (event) => {
+  if (event.pointerType === "mouse") setOutfitOpen(false);
+});
+outfitToggle.addEventListener("click", (event) => {
+  if (event.detail === 0 || event.pointerType !== "mouse") setOutfitOpen(outfitPanel.hidden);
+});
+document.addEventListener("pointerdown", (event) => {
+  if (!outfitPanel.hidden && !outfitPicker.contains(event.target)) setOutfitOpen(false);
+});
+outfitPicker.addEventListener("focusout", (event) => {
+  if (event.relatedTarget && !outfitPicker.contains(event.relatedTarget)) setOutfitOpen(false);
+});
+outfitPicker.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && !outfitPanel.hidden) {
+    event.stopPropagation();
+    setOutfitOpen(false);
+    outfitToggle.focus();
+  }
+});
+window.addEventListener("blur", () => setOutfitOpen(false));
 
 document.querySelectorAll(".outfit-button").forEach((button) => {
   button.addEventListener("click", () => {
@@ -2859,6 +2892,8 @@ document.querySelectorAll(".character-button").forEach((button) => {
 
     player.character = button.dataset.character;
     activeSpriteSheet = nextSheet;
+    outfitToggle.querySelector("img").src = button.querySelector("img").src;
+    outfitToggle.querySelector("span").textContent = player.character[0].toUpperCase() + player.character.slice(1);
     document.querySelectorAll(".character-button").forEach((option) => {
       const isActive = option === button;
       option.classList.toggle("is-active", isActive);

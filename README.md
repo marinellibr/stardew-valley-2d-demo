@@ -20,7 +20,7 @@ O modelo usa a grade de 65 × 30. As três casas usam recortes de `cabins` e, as
 
 No editor, selecione o tile do objeto e abra **Tiles → Interação do tile**. Escreva a mensagem, escolha um dos 11 painéis e use **Prévia** para ver o resultado. A edição é salva automaticamente no navegador e acompanha a exportação em JSON. **Remover** apaga apenas a mensagem.
 
-A interação pertence à coordenada da cena. Ela continua no mesmo lugar quando o piso muda ou o objeto é removido. Com a grade visível, os tiles com mensagem exibem reticências.
+A interação pertence à coordenada da cena. Ela continua no mesmo lugar quando o piso muda ou o objeto é removido. Ative **DEV → Interações** para marcar os tiles com mensagem usando reticências, mesmo com a grade oculta. Desativar os marcadores mantém o aviso de exclamação e a leitura das mensagens.
 
 No jogo, aproxime-se e pressione **E**, **Enter** ou o botão da mão no celular. O tile à frente tem prioridade, seguido pelo tile dos pés e pelos demais vizinhos diretos. A mensagem pode ser lida mesmo em um objeto bloqueado. Feche com **Esc**, **E**, **Enter** ou **×**.
 
@@ -114,7 +114,7 @@ Use **Ampliar folha** em **Tiles**, **Construções** ou **Furniture** para abri
 
 O botão **Substituir todos os tiles iguais** usa o tile selecionado no mapa como origem. Depois de ativá-lo, escolha qualquer tile das folhas, **Vazio** ou **Restaurar** para trocar todas as ocorrências iguais da cena atual em uma única ação.
 
-O painel **DEV** no canto superior direito possui controles independentes para **Grade**, **Seleção** e **Colisões**. A ferramenta **Colisão** funciona com **Pincel** e **1 quadrado**, adicionando limites invisíveis por cima do mapa sem alterar as camadas visuais.
+O painel **DEV** no canto superior direito possui controles independentes para **Grade**, **Seleção**, **Colisões** e **Interações**. A ferramenta **Colisão** funciona com **Pincel** e **1 quadrado**, adicionando limites invisíveis por cima do mapa sem alterar as camadas visuais.
 
 Dentro de **Tiles**, as abas **Crops**, **Bushes**, **Fruit Trees** e **Grass** expõem as quatro folhas de ambiente em uma grade de 16 px. Qualquer célula pode ser aplicada com o mesmo pincel ou individualmente, preservando a transparência sobre o piso e o salvamento independente de cada mapa.
 
