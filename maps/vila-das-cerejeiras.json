@@ -11266,8 +11266,32 @@
             "51,27": {
               "panel": "spring",
               "text": "Hoje tirei uma âncora do mar. Se amanhã eu pescar um barco, já posso sair navegando!"
+            },
+            "13,11": {
+              "panel": "letter",
+              "model": "delivery",
+              "ticket": "VILA-42",
+              "title": "Uma ponte entre as ilhas",
+              "text": "Agora dá para ir da praça até a horta a pé, sem precisar dar a volta pelo rio."
+            },
+            "32,8": {
+              "panel": "night",
+              "model": "lesson",
+              "title": "A carta que sumia",
+              "text": "No celular, toquei para abrir uma carta. O mesmo toque fechou a mensagem antes que eu pudesse ler.",
+              "insight": "Aprendi que testar com o mouse não basta para validar o toque.",
+              "question": "Que outra interação da vila pode se comportar de um jeito diferente no celular?"
+            },
+            "53,10": {
+              "panel": "notice",
+              "model": "vote",
+              "title": "Teste no celular",
+              "text": "Antes de concluir cada tarefa, testar a interação em um celular de verdade.",
+              "secondTitle": "Ensaio em dupla",
+              "secondText": "Na véspera da demo, chamar alguém do time para testar o percurso sem dicas."
             }
-          }
+          },
+          "sprintDoors": true
         },
         "house": {
           "defaultTile": null,

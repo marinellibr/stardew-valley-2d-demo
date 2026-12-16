@@ -314,6 +314,7 @@ function migrateSingleMap(parsed) {
     parsed.tileSize = TILE_SIZE;
     parsed.version = 6;
   }
+  sprintCards.installDoors(parsed.maps.outdoor);
   parsed.dimensions = { columns: DEFAULT_MAP_COLUMNS, rows: DEFAULT_MAP_ROWS };
   parsed.version = 6;
   return parsed;
@@ -349,6 +350,18 @@ function loadMapLibrary() {
 }
 
 const mapLibrary = loadMapLibrary();
+const sprintPreview = new URLSearchParams(location.search).get("sprint") === "1";
+if (sprintPreview) {
+  let village = mapLibrary.mapList.find(entry => entry.id === "sprint-demo");
+  if (!village) {
+    village = createVillageTemplate();
+    village.name = uniqueMapName("Demo da sprint");
+    village.id = "sprint-demo";
+    migrateSingleMap(village.data);
+    mapLibrary.mapList.push(village);
+  }
+  mapLibrary.activeMapId = village.id;
+}
 const initialMapEntry = mapLibrary.mapList.find((entry) => entry.id === mapLibrary.activeMapId)
   ?? mapLibrary.mapList[0];
 let activeMapId = initialMapEntry.id;
@@ -542,6 +555,10 @@ function createVillage() {
   mapLibrary.mapList.push(entry);
   activateMap(entry.id);
   mapEditor.classList.remove("is-open");
+  hideDevOverlays();
+}
+
+function hideDevOverlays() {
   // Abre a paisagem limpa. Os controles DEV continuam disponíveis.
   document.querySelectorAll('.dev-layer-toggle[aria-pressed="true"]:not([data-dev-layer="selection"])')
     .forEach((button) => button.click());
@@ -557,7 +574,8 @@ function validMapScene(scene, columns, rows, tileSize) {
     if (typeof scene.interactions !== "object" || Array.isArray(scene.interactions)) return false;
     for (const [key, message] of Object.entries(scene.interactions)) {
       if (!validKey(key) || typeof message?.text !== "string" || !message.text.trim() ||
-          typeof message.panel !== "string" || !Object.hasOwn(MESSAGE_PANELS, message.panel)) return false;
+          typeof message.panel !== "string" || !Object.hasOwn(MESSAGE_PANELS, message.panel) ||
+          !sprintCards.valid(message)) return false;
     }
   }
   const validLayer = (layer) => {
@@ -2521,17 +2539,21 @@ function paintPanel(target, panel) {
   }
 }
 
-function openMessage({ text, panel }) {
+function openMessage(message, preview = false) {
+  const { text, panel } = message;
   if (!text.trim() || interactionDialog.open) return;
   resetControls();
   const [, , , dark, board] = MESSAGE_PANELS[panel];
   interactionDialog.classList.toggle("dark", Boolean(dark));
-  interactionDialog.classList.toggle("board", Boolean(board));
+  interactionDialog.classList.toggle("board", Boolean(board) && !message.model);
   interactionDialog.dataset.panel = panel;
   interactionHint.hidden = true;
   playerEmote.hidden = true;
-  paintPanel(document.querySelector("#interaction-paper"), panel);
-  messageContent.textContent = text;
+  sprintCards.show(message, preview);
+  if (!message.model) {
+    paintPanel(document.querySelector("#interaction-paper"), panel);
+    messageContent.textContent = text;
+  }
   interactionDialog.showModal();
   messageContent.scrollTop = 0;
 }
@@ -2554,6 +2576,7 @@ function loadTileMessage() {
   const message = tile && sceneMap(tile.scene).interactions?.[tile.x + "," + tile.y];
   interactionEditor.querySelector("fieldset").disabled = !tile;
   interactionText.value = message?.text ?? "";
+  sprintCards.edit(message);
   chosenPanel = message?.panel ?? "letter";
   if (!tile || message) interactionEditor.open = Boolean(message);
   updateMessageEditor();
@@ -2567,7 +2590,7 @@ function saveTileMessage() {
   const text = interactionText.value;
   if (text.trim()) {
     map.interactions ??= {};
-    map.interactions[key] = { text, panel: chosenPanel };
+    map.interactions[key] = sprintCards.read(text, chosenPanel);
   } else if (map.interactions) {
     delete map.interactions[key];
   }
@@ -2606,9 +2629,10 @@ interactionEditor.addEventListener("toggle", () => {
 });
 interactionText.addEventListener("focus", resetControls);
 interactionText.addEventListener("input", saveTileMessage);
-previewMessage.addEventListener("click", () => openMessage({ text: interactionText.value, panel: chosenPanel }));
+previewMessage.addEventListener("click", () => openMessage(sprintCards.read(interactionText.value, chosenPanel), true));
 removeMessage.addEventListener("click", () => {
   interactionText.value = "";
+  sprintCards.edit(null);
   saveTileMessage();
 });
 document.querySelector("#interaction-close").addEventListener("click", () => interactionDialog.close());
@@ -2737,14 +2761,15 @@ window.addEventListener("keydown", (event) => {
     return;
   }
   if (interactionDialog.open) {
+    if (event.target.closest?.("#sprint-card button") && event.key === "Enter") return;
     if (["KeyE", "Enter", "NumpadEnter"].includes(event.code)) {
       event.preventDefault();
       if (!event.repeat) interactionDialog.close();
     }
     return;
   }
-  if (event.target === interactionText) {
-    if (event.key === "Escape") interactionText.blur();
+  if (event.target.closest?.("#interaction-editor input, #interaction-editor select, #interaction-text")) {
+    if (event.key === "Escape") event.target.blur();
     return;
   }
   if (event.target.closest?.(".map-editor, .outfit-picker") && event.key === "Enter") return;
@@ -2806,7 +2831,7 @@ window.addEventListener("blur", resetControls);
 window.addEventListener(
   "wheel",
   (event) => {
-    if (event.ctrlKey || event.metaKey || !event.target.closest(".map-editor, #sheet-viewport, #interaction-message")) event.preventDefault();
+    if (event.ctrlKey || event.metaKey || !event.target.closest(".map-editor, #sheet-viewport, #interaction-message, #sprint-card")) event.preventDefault();
   },
   { passive: false },
 );
@@ -2814,7 +2839,7 @@ window.addEventListener(
 document.addEventListener(
   "touchmove",
   (event) => {
-    if (event.touches.length === 1 && event.target.closest("#interaction-message")) return;
+    if (event.touches.length === 1 && event.target.closest("#interaction-message, #sprint-card")) return;
     event.preventDefault();
   },
   { passive: false },
@@ -3225,6 +3250,7 @@ window.addEventListener("hashchange", () => {
 });
 
 spriteSheet.addEventListener("load", () => {
+  if (sprintPreview) hideDevOverlays();
   persistMap();
   renderBuildingLibrary();
   renderAnimalLibrary();

@@ -16,6 +16,18 @@ No computador, clique em qualquer tile e abra **Mapas → Criar cópia da Vila d
 
 O modelo usa a grade de 65 × 30. As três casas usam recortes de `cabins` e, assim como o poço, têm colisões vinculadas à construção. Remover uma construção libera sua área. A cópia compacta em `maps/vila-das-cerejeiras.js` permite usar o modelo ao abrir o HTML localmente.
 
+### Demo e retro da sprint
+
+Abra [a vila de teste](index.html?sprint=1) para criar ou reabrir a cópia **Demo da sprint** com os indicadores DEV ocultos. Aproxime-se de cada porta e use **E**, **Enter** ou o botão da mão.
+
+| Casa | Tile | Exemplo |
+| --- | --- | --- |
+| Verde, à esquerda | 13,11 | Entrega com travessia animada da ponte |
+| Azul, no centro | 32,8 | Aprendizado da Robin e pergunta para o time |
+| Vermelha, à direita | 53,10 | Escolha de uma entre duas missões |
+
+Em **Tiles → Interação do tile → Formato**, edite os textos e use **Prévia**. Os exemplos de sprint usam ilustrações fixas. O voto fica no navegador, separado por mapa e por tile. Para desfazer, selecione a mesma missão novamente. A prévia do editor não altera o voto. O JSON inclui os textos e os modelos, sem os votos.
+
 ## Mensagens nos tiles
 
 No editor, selecione o tile do objeto e abra **Tiles → Interação do tile**. Escreva a mensagem, escolha um dos 11 painéis e use **Prévia** para ver o resultado. A edição é salva automaticamente no navegador e acompanha a exportação em JSON. **Remover** apaga apenas a mensagem.
